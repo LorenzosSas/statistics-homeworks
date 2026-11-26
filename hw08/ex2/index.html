@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW08 Ex2 - Bayesian Inference</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW08</a>
+
+    <h1>Conditional Probability & Bayesian Inference</h1>
+
+    <section id="conditional">
+        <h2>Conditional Probability</h2>
+        <p>
+            The conditional probability of event \(A\) given event \(B\) is:
+            \[P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{provided } P(B) > 0\]
+        </p>
+        <p>
+            This is the foundation of Bayesian inference: we update our belief 
+            about hypothesis \(H\) after observing evidence \(E\).
+        </p>
+    </section>
+
+    <section id="bayes-theorem">
+        <h2>Bayes' Theorem</h2>
+        <p>
+            Combining the definition of conditional probability with the 
+            law of total probability:
+            \[P(H \mid E) = \frac{P(E \mid H) \cdot P(H)}{P(E)}\]
+            where:
+            \[P(E) = P(E \mid H) \cdot P(H) + P(E \mid \neg H) \cdot P(\neg H)\]
+        </p>
+        <p>
+            The three fundamental components of Bayesian inference are:
+        </p>
+        <ul>
+            <li>
+                <strong>Prior \(P(H)\)</strong> - our belief about \(H\) 
+                before observing evidence. It encodes background knowledge, 
+                historical data, or expert opinion.
+            </li>
+            <li>
+                <strong>Likelihood \(P(E \mid H)\)</strong> - how probable 
+                the observed evidence is if \(H\) is true. It connects the 
+                hypothesis to the data.
+            </li>
+            <li>
+                <strong>Posterior \(P(H \mid E)\)</strong> - our updated 
+                belief after observing evidence. It becomes the prior for 
+                the next update:
+                \[P(H \mid E_1, E_2) = \frac{P(E_2 \mid H) \cdot P(H \mid E_1)}{P(E_2)}\]
+            </li>
+        </ul>
+    </section>
+
+    <section id="odds">
+        <h2>Odds Form and Bayes Factor</h2>
+        <p>
+            Bayes' theorem can be written in odds form:
+            \[\underbrace{\frac{P(H \mid E)}{P(\neg H \mid E)}}_{\text{posterior odds}} = 
+            \underbrace{\frac{P(E \mid H)}{P(E \mid \neg H)}}_{\text{Bayes factor}} \times
+            \underbrace{\frac{P(H)}{P(\neg H)}}_{\text{prior odds}}\]
+        </p>
+        <p>
+            The <strong>Bayes factor</strong> \(BF = P(E \mid H) / P(E \mid \neg H)\) 
+            measures the strength of evidence. Following Jeffreys' scale:
+        </p>
+        <ul>
+            <li>\(BF < 1\) - evidence against \(H\)</li>
+            <li>\(1 \leq BF < 3\) - weak evidence for \(H\)</li>
+            <li>\(3 \leq BF < 10\) - moderate evidence for \(H\)</li>
+            <li>\(10 \leq BF < 30\) - strong evidence for \(H\)</li>
+            <li>\(BF \geq 100\) - decisive evidence for \(H\)</li>
+        </ul>
+    </section>
+
+    <section id="advantages">
+        <h2>Advantages and Limitations</h2>
+        <ul>
+            <li>
+                <strong>Advantage - natural updating:</strong> Bayesian inference 
+                provides a principled way to update beliefs as new evidence arrives. 
+                The posterior becomes the prior for the next observation, making it 
+                ideal for sequential learning.
+            </li>
+            <li>
+                <strong>Advantage - incorporates prior knowledge:</strong> unlike 
+                frequentist methods, Bayesian inference can formally incorporate 
+                domain expertise or historical data through the prior.
+            </li>
+            <li>
+                <strong>Limitation - prior sensitivity:</strong> conclusions can 
+                depend strongly on the choice of prior, especially with little data. 
+                Different priors can lead to different conclusions from the same evidence.
+            </li>
+            <li>
+                <strong>Limitation - computational cost:</strong> for complex models, 
+                computing the posterior requires integration over high-dimensional 
+                spaces, often requiring MCMC methods.
+            </li>
+            <li>
+                <strong>Limitation - base rate fallacy:</strong> even a highly 
+                accurate test gives a low posterior when the prior is very small. 
+                This is a systematic cognitive bias that Bayesian reasoning helps 
+                correct.
+            </li>
+        </ul>
+    </section>
+
+   <section id="simulator">
+        <h2>Bayesian Calculator</h2>
+
+        <div class="controls">
+            <label for="example-select">Example:</label>
+            <select id="example-select"></select>
+        </div>
+
+        <div id="example-description" class="info-block placeholder">
+            Select an example or enter custom values below.
+        </div>
+
+        <div class="controls" style="margin-top: 1rem;">
+            <label for="prior-input">Prior P(H):</label>
+            <input type="number" id="prior-input" value="0.5" min="0" max="1" step="0.001">
+            <label for="likelihood-input">P(E|H):</label>
+            <input type="number" id="likelihood-input" value="0.9" min="0" max="1" step="0.001">
+            <label for="likelihood-neg-input">P(E|¬H):</label>
+            <input type="number" id="likelihood-neg-input" value="0.1" min="0" max="1" step="0.001">
+            <button id="compute-btn">Compute</button>
+        </div>
+        <p id="error-output" class="error"></p>
+    </section>
+
+    <section id="results-section">
+        <h2>Results</h2>
+        <div class="chart-grid">
+            <div id="results-output">
+                <p class="placeholder">Click "Compute" to see results.</p>
+            </div>
+            <div>
+                <div class="chart-container">
+                    <canvas id="canvas-update" width="350" height="250"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="canvas-sensitivity" width="350" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div id="insight-output"></div>
+    </section>
+
+    <section id="examples-section">
+        <h2>Examples</h2>
+
+        <h3>Classic Examples</h3>
+        <ul>
+            <li>
+                <strong>Medical Test</strong> (Casscells et al., 1978) - 
+                demonstrates the base rate fallacy: even a 99% accurate test 
+                gives a low posterior when prevalence is 0.1%.
+            </li>
+            <li>
+                <strong>Monty Hall</strong> (Selvin, 1975) - 
+                the host's action provides information that doubles the 
+                probability of winning by switching doors.
+            </li>
+            <li>
+                <strong>Spam Filter</strong> (Graham, 2002) - 
+                Naive Bayes applied to email classification, one of the 
+                most successful applications of Bayesian inference.
+            </li>
+        </ul>
+
+        <h3>Cybersecurity Examples</h3>
+        <ul>
+            <li>
+                <strong>Intrusion Detection</strong> (Axelsson, 2000) - 
+                even a 99% accurate IDS produces mostly false alarms when 
+                the attack base rate is 0.01%. This is the fundamental 
+                challenge of security operations centers.
+            </li>
+            <li>
+                <strong>Vulnerability Assessment</strong> - 
+                scanner false positive rates mean that ~25% of reported 
+                vulnerabilities may not exist, justifying manual verification.
+            </li>
+            <li>
+                <strong>Malware Classification</strong> - 
+                low malware prevalence means even excellent classifiers 
+                produce mostly false positives, explaining why antivirus 
+                products use multiple detection layers.
+            </li>
+        </ul>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Bayesian vs frequentist:</strong> frequentist statistics 
+                treats parameters as fixed but unknown; Bayesian statistics treats 
+                them as random variables with a distribution. The chi-square test 
+                of HW07 is frequentist, it asks "how likely is this data under 
+                \(H_0\)?". Bayesian inference asks "how likely is \(H\) given 
+                this data?".
+            </li>
+            <li>
+                <strong>Prior influence:</strong> with little data, the prior 
+                dominates the posterior. With a lot of data, the likelihood 
+                dominates and all reasonable priors converge to the same posterior. 
+                The sensitivity plot shows this dependence.
+            </li>
+            <li>
+                <strong>Sequential updating:</strong> Bayesian inference is 
+                naturally sequential, each new piece of evidence updates the 
+                posterior, which becomes the prior for the next update. This 
+                makes it ideal for real-time systems like IDS.
+            </li>
+            <li>
+                <strong>Causality:</strong> like the chi-square test, Bayesian 
+                inference measures association, not causation. A high posterior 
+                \(P(H \mid E)\) means \(E\) is evidence for \(H\), not that 
+                \(E\) causes \(H\).
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            Bayes' theorem provides a mathematically rigorous framework for 
+            updating beliefs under uncertainty. Its three components — prior, 
+            likelihood, and posterior, map naturally to the scientific process 
+            of hypothesis testing: start with a belief, observe evidence, update 
+            the belief. In cybersecurity, the base rate fallacy is a systematic 
+            challenge: low attack prevalence means that even excellent detectors 
+            produce mostly false positives, making Bayesian reasoning essential 
+            for correctly interpreting security alerts.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

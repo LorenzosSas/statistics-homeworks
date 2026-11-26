@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW08 Ex1 - Modes of Convergence</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW08</a>
+
+    <h1>Modes of Convergence in Probability Theory</h1>
+
+    <section id="theory">
+        <h2>Theoretical Background</h2>
+        <p>
+            Let \((X_n)_{n \geq 1}\) be a sequence of random variables defined on 
+            a probability space \((\Omega, \mathcal{F}, P)\), and let \(X\) be a 
+            target random variable. Four main modes of convergence are used in 
+            probability theory, each with different strength and applicability.
+        </p>
+    </section>
+
+    <section id="prob-convergence">
+        <h2>1. Convergence in Probability</h2>
+        <p>
+            \(X_n \xrightarrow{P} X\) if for every \(\varepsilon > 0\):
+            \[\lim_{n \to \infty} P(|X_n - X| > \varepsilon) = 0\]
+        </p>
+        <p>
+            This is the mode used in the <strong>Weak Law of Large Numbers</strong>:
+            \[\frac{S_n}{n} \xrightarrow{P} \mu \quad \text{as } n \to \infty\]
+            where \(S_n = \sum_{i=1}^n X_i\) and \(\mu = E[X_i]\).
+        </p>
+        <p>
+            By <strong>Chebyshev's inequality</strong>:
+            \[P\left(\left|\frac{S_n}{n} - \mu\right| > \varepsilon\right) \leq 
+            \frac{\text{Var}(X_i)}{n\varepsilon^2} \to 0\]
+        </p>
+    </section>
+
+    <section id="as-convergence">
+        <h2>2. Almost Sure Convergence</h2>
+        <p>
+            \(X_n \xrightarrow{a.s.} X\) if:
+            \[P\left(\lim_{n \to \infty} X_n = X\right) = 1\]
+        </p>
+        <p>
+            This is the mode used in the <strong>Strong Law of Large Numbers</strong>:
+            \[\frac{S_n}{n} \xrightarrow{a.s.} \mu \quad \text{as } n \to \infty\]
+        </p>
+        <p>
+            Almost sure convergence is <strong>stronger</strong> than convergence 
+            in probability, it implies convergence in probability, but not vice versa.
+            Intuitively: not just the probability of a large deviation vanishes, 
+            but the actual sample paths converge with probability 1.
+        </p>
+    </section>
+
+    <section id="ms-convergence">
+        <h2>3. Mean-Square Convergence (L²)</h2>
+        <p>
+            \(X_n \xrightarrow{L^2} X\) if:
+            \[\lim_{n \to \infty} E\left[(X_n - X)^2\right] = 0\]
+        </p>
+        <p>
+            For \(S_n/n\) with Rademacher variables (\(\mu = 0\), \(\sigma^2 = 1\)):
+            \[E\left[\left(\frac{S_n}{n}\right)^2\right] = \frac{\sigma^2}{n} = \frac{1}{n} \to 0\]
+        </p>
+        <p>
+            L² convergence <strong>implies</strong> convergence in probability 
+            (by Markov's inequality), but not almost sure convergence.
+        </p>
+    </section>
+
+    <section id="dist-convergence">
+        <h2>4. Convergence in Distribution</h2>
+        <p>
+            \(X_n \xrightarrow{d} X\) if for every continuity point \(x\) of \(F_X\):
+            \[\lim_{n \to \infty} F_{X_n}(x) = F_X(x)\]
+        </p>
+        <p>
+            This is the <strong>weakest</strong> mode of convergence, and the one 
+            used in the <strong>Central Limit Theorem</strong>:
+            \[\frac{S_n - n\mu}{\sqrt{n}\,\sigma} \xrightarrow{d} N(0,1) 
+            \quad \text{as } n \to \infty\]
+        </p>
+        <p>
+            For Rademacher variables (\(\mu = 0\), \(\sigma^2 = 1\)):
+            \[\frac{S_n}{\sqrt{n}} \xrightarrow{d} N(0,1)\]
+        </p>
+    </section>
+
+    <section id="hierarchy">
+        <h2>Hierarchy of Convergence</h2>
+        <p>The four modes are related by the following implications:</p>
+        <ul>
+            <li>\(X_n \xrightarrow{a.s.} X \Rightarrow X_n \xrightarrow{P} X \Rightarrow X_n \xrightarrow{d} X\)</li>
+            <li>\(X_n \xrightarrow{L^2} X \Rightarrow X_n \xrightarrow{P} X \Rightarrow X_n \xrightarrow{d} X\)</li>
+            <li>Almost sure and L² convergence are <strong>not comparable</strong> in general.</li>
+            <li>Convergence in distribution does <strong>not</strong> imply convergence in probability 
+                (unless the limit is a constant).</li>
+        </ul>
+    </section>
+
+    <section id="sqrt-n">
+        <h2>Why √n?</h2>
+        <p>
+            Under independence, variances are additive:
+            \[\text{Var}(S_n) = \text{Var}\left(\sum_{i=1}^n X_i\right) = 
+            \sum_{i=1}^n \text{Var}(X_i) = n\sigma^2\]
+        </p>
+        <p>
+            This has three consequences for different normalizations:
+        </p>
+        <ul>
+            <li>
+                \(\text{Var}(S_n) = n\sigma^2 \to \infty\) -
+                the total score grows without bound.
+            </li>
+            <li>
+                \(\text{Var}(S_n/n) = \sigma^2/n \to 0\) - 
+                the average concentrates around \(\mu\) (LLN).
+            </li>
+            <li>
+                \(\text{Var}(S_n/\sqrt{n}) = \sigma^2\) - 
+                constant, allowing convergence to a non-degenerate distribution (CLT).
+            </li>
+        </ul>
+        <p>
+            \(\sqrt{n}\) is therefore the <strong>unique normalization</strong> 
+            that keeps the variance constant as \(n \to \infty\), which is 
+            necessary for the CLT to produce a non-trivial limit distribution.
+        </p>
+    </section>
+
+    <section id="simulator">
+        <h2>Simulator</h2>
+        <p>
+            Simulates Rademacher variables (\(X_i \in \{-1, +1\}\), \(\mu=0\), \(\sigma^2=1\)) 
+            and visualizes all four modes of convergence.
+        </p>
+        <div class="controls">
+            <label for="n-input">n (steps):</label>
+            <input type="number" id="n-input" value="1000" min="10" max="10000">
+            <label for="m-input">m (trajectories):</label>
+            <input type="number" id="m-input" value="500" min="10" max="2000">
+            <label for="epsilon-input">ε:</label>
+            <input type="number" id="epsilon-input" value="0.1" min="0.01" max="0.99" step="0.01">
+            <button id="simulate-btn">Simulate</button>
+        </div>
+        <p id="error-output" class="error"></p>
+    </section>
+
+    <section id="results">
+        <h2>Simulation Results</h2>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>Convergence in Probability</h3>
+                <canvas id="canvas-prob"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Almost Sure Convergence</h3>
+                <canvas id="canvas-as"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Mean-Square Convergence</h3>
+                <canvas id="canvas-ms"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Convergence in Distribution</h3>
+                <canvas id="canvas-dist"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Why √n? - Variance Scaling</h3>
+            <canvas id="canvas-var"></canvas>
+        </div>
+
+        <div id="stats-output"></div>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Weak vs Strong LLN:</strong> both state that \(S_n/n \to \mu\), 
+                but in different senses. The Weak LLN (convergence in probability) 
+                is easier to prove and requires only finite variance. The Strong LLN 
+                (almost sure convergence) requires stronger conditions but gives a 
+                stronger conclusion, the sample paths themselves converge.
+            </li>
+            <li>
+                <strong>CLT and convergence in distribution:</strong> the CLT uses 
+                the weakest mode of convergence, which is why it applies so broadly. 
+                It does not say that \(S_n/\sqrt{n}\) is close to a normal random 
+                variable in any pathwise sense, only that its distribution converges 
+                to \(N(0,1)\).
+            </li>
+            <li>
+                <strong>Role of independence:</strong> the additivity of variance 
+                under independence is what makes \(\sqrt{n}\) the natural 
+                normalization. Without independence, \(\text{Var}(S_n)\) may grow 
+                faster or slower than \(n\), requiring a different normalization.
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            The four modes of convergence form a hierarchy from strongest (almost 
+            sure, L²) to weakest (in distribution). The LLN and CLT use different 
+            modes for good reasons: the LLN requires pathwise concentration 
+            (almost sure or in probability), while the CLT only requires distributional 
+            convergence. The \(\sqrt{n}\) normalization is not arbitrary, it is 
+            forced by the additivity of variance under independence, which makes it 
+            the unique choice that stabilizes the variance of the normalized sum.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

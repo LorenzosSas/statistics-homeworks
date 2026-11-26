@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW08 - Convergence & Bayesian Inference</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to Homeworks</a>
+
+    <h1>Convergence & Bayesian Inference</h1>
+
+    <section id="overview">
+        <h2>Overview</h2>
+        <p>
+            This homework covers two fundamental topics in probability theory and 
+            statistical inference, both of which underpin modern data analysis and 
+            machine learning.
+        </p>
+        <p>
+            The first exercise builds on the stochastic simulations of 
+            <a href="../hw04/">HW04</a>, extending them with a rigorous theoretical 
+            framework for the different modes of convergence used in probability 
+            theory. The second exercise introduces Bayesian inference, a powerful 
+            alternative to classical (frequentist) statistics, with direct 
+            applications in cybersecurity.
+        </p>
+    </section>
+
+    <section id="ex1-preview">
+        <h2>Exercise 1 - Modes of Convergence</h2>
+        <p>
+            Probability theory defines several distinct notions of convergence for 
+            sequences of random variables. Understanding their differences is essential 
+            for correctly interpreting the Law of Large Numbers and the Central Limit 
+            Theorem.
+        </p>
+        <ul>
+            <li>
+                <strong>Convergence in probability</strong> - 
+                \(X_n \xrightarrow{P} X\): the probability of a large deviation 
+                vanishes as \(n \to \infty\). Used in the Weak LLN.
+            </li>
+            <li>
+                <strong>Almost sure convergence</strong> - 
+                \(X_n \xrightarrow{a.s.} X\): the sequence converges with 
+                probability 1. Used in the Strong LLN.
+            </li>
+            <li>
+                <strong>Mean-square convergence</strong> - 
+                \(X_n \xrightarrow{L^2} X\): the expected squared deviation 
+                vanishes. Implies convergence in probability.
+            </li>
+            <li>
+                <strong>Convergence in distribution</strong> - 
+                \(X_n \xrightarrow{d} X\): the CDFs converge pointwise. 
+                Used in the CLT.
+            </li>
+        </ul>
+        <p>
+            The exercise also discusses why \(\sqrt{n}\) appears naturally in 
+            convergence theorems, connecting variance additivity under independence 
+            to the normalization required by the CLT.
+        </p>
+        <a href="./ex1/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 1 →</h3>
+                <p>Modes of Convergence - definitions, hierarchy, simulations</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="ex2-preview">
+        <h2>Exercise 2 - Conditional Probability & Bayesian Inference</h2>
+        <p>
+            Bayesian inference provides a principled framework for updating beliefs 
+            in the light of new evidence. It is built on three fundamental components:
+        </p>
+        <ul>
+            <li>
+                <strong>Prior probability</strong> \(P(\theta)\) - 
+                what we believe before observing data.
+            </li>
+            <li>
+                <strong>Likelihood</strong> \(P(D \mid \theta)\) - 
+                how probable the observed data is under each hypothesis.
+            </li>
+            <li>
+                <strong>Posterior probability</strong> \(P(\theta \mid D)\) - 
+                our updated belief after observing data:
+                \[P(\theta \mid D) = \frac{P(D \mid \theta) \cdot P(\theta)}{P(D)}\]
+            </li>
+        </ul>
+        <p>
+            Examples range from classical problems (medical testing, Monty Hall) 
+            to cybersecurity applications (intrusion detection systems, spam filters, 
+            vulnerability assessment).
+        </p>
+        <a href="./ex2/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 2 →</h3>
+                <p>Bayesian Inference - Bayes' theorem, prior/likelihood/posterior, examples</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="connections">
+        <h2>Connections to Previous Homeworks</h2>
+        <ul>
+            <li>
+                <strong>HW04</strong> - the stochastic simulations of \(S_n\), 
+                \(S_n/n\) and \(S_n/\sqrt{n}\) are concrete illustrations of 
+                convergence in probability (Weak LLN) and convergence in distribution 
+                (CLT). Exercise 1 provides the theoretical foundation for those results.
+            </li>
+            <li>
+                <strong>HW05</strong> - Welford's algorithm computes sampling means 
+                and variances online. The convergence of sampling means to \(\mu\) 
+                is an instance of the Weak LLN; the \(\sqrt{n}\) normalization 
+                connects directly to the CLT discussed in Exercise 1.
+            </li>
+            <li>
+                <strong>HW07</strong> - the chi-square test of independence is a 
+                frequentist hypothesis test. Exercise 2 provides the Bayesian 
+                alternative perspective on hypothesis testing and model comparison.
+            </li>
+        </ul>
+    </section>
+
+</body>
+</html>
