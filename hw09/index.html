@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW09 - Correlation & Regression</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to Homeworks</a>
+
+    <h1>Correlation & Regression</h1>
+
+    <section id="correlation-theory">
+        <h2>Correlation</h2>
+        <p>
+            Given two random variables \(X\) and \(Y\), the 
+            <strong>Pearson correlation coefficient</strong> is:
+            \[r = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y} = 
+            \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}
+            {\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2 \sum_{i=1}^n (y_i - \bar{y})^2}}\]
+        </p>
+        <p>
+            Key properties:
+        </p>
+        <ul>
+            <li>\(-1 \leq r \leq 1\) - bounded by the Cauchy-Schwarz inequality</li>
+            <li>\(r = 1\) - perfect positive linear relationship</li>
+            <li>\(r = -1\) - perfect negative linear relationship</li>
+            <li>\(r = 0\) - no linear relationship (but may be nonlinear)</li>
+            <li>\(r\) is dimensionless and invariant under linear transformations</li>
+        </ul>
+    </section>
+
+    <section id="regression-theory">
+        <h2>Regression</h2>
+        <p>
+            Given a dataset \(\{(x_i, y_i)\}_{i=1}^n\), the 
+            <strong>regression line of Y on X</strong> minimizes 
+            \(\sum (y_i - a - bx_i)^2\):
+            \[b_{YX} = \frac{\text{Cov}(X,Y)}{\text{Var}(X)}, \quad 
+            a_{YX} = \bar{y} - b_{YX}\bar{x}\]
+        </p>
+        <p>
+            The <strong>regression line of X on Y</strong> minimizes 
+            \(\sum (x_i - c - dy_i)^2\):
+            \[d_{XY} = \frac{\text{Cov}(X,Y)}{\text{Var}(Y)}, \quad 
+            c_{XY} = \bar{x} - d_{XY}\bar{y}\]
+        </p>
+        <p>
+            Both lines pass through \((\bar{x}, \bar{y})\). They coincide 
+            only when \(|r| = 1\) (perfect linear relationship).
+        </p>
+
+        <h3>r as Geometric Mean of Regression Coefficients</h3>
+        <p>
+            The correlation coefficient is the geometric mean of the two 
+            regression slopes:
+            \[r = \text{sign}(b_{YX}) \cdot \sqrt{b_{YX} \cdot d_{XY}}\]
+        </p>
+        <p><strong>Proof:</strong></p>
+        <p>
+            \[b_{YX} \cdot d_{XY} = \frac{\text{Cov}(X,Y)}{\text{Var}(X)} \cdot 
+            \frac{\text{Cov}(X,Y)}{\text{Var}(Y)} = 
+            \frac{\text{Cov}(X,Y)^2}{\text{Var}(X)\,\text{Var}(Y)} = r^2\]
+            Therefore \(\sqrt{b_{YX} \cdot d_{XY}} = |r|\), and since 
+            \(b_{YX}\) has the same sign as \(\text{Cov}(X,Y)\) which has 
+            the same sign as \(r\), we get \(r = \text{sign}(b_{YX}) \cdot \sqrt{b_{YX} \cdot d_{XY}}\). \(\square\)
+        </p>
+    </section>
+
+    <section id="independence-theory">
+        <h2>Independence Implies Uncorrelation</h2>
+        <p><strong>Theorem:</strong> if \(X\) and \(Y\) are independent, then \(r = 0\).</p>
+        <p><strong>Proof:</strong></p>
+        <p>
+            If \(X\) and \(Y\) are independent, then for any functions \(f\) and \(g\):
+            \[E[f(X) \cdot g(Y)] = E[f(X)] \cdot E[g(Y)]\]
+            In particular, with \(f(X) = X\) and \(g(Y) = Y\):
+            \[E[XY] = E[X] \cdot E[Y]\]
+            Therefore:
+            \[\text{Cov}(X,Y) = E[XY] - E[X]E[Y] = E[X]E[Y] - E[X]E[Y] = 0\]
+            And since \(\text{Cov}(X,Y) = 0\):
+            \[r = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y} = 0 \quad \square\]
+        </p>
+        <p>
+            <strong>The converse is false:</strong> \(r = 0\) does not imply independence. 
+            A classic counterexample is \(Y = X^2\) with \(X\) symmetric around 0, 
+            \(Y\) is completely determined by \(X\) (dependent) but \(r = 0\) (uncorrelated).
+        </p>
+        <p>
+            Note: the exception is the multivariate normal distribution, where 
+            uncorrelation does imply independence.
+        </p>
+    </section>
+
+    <section id="data-input">
+        <h2>Data Input</h2>
+        <div class="controls">
+            <label for="dataset-select">Predefined dataset:</label>
+            <select id="dataset-select"></select>
+        </div>
+
+        <p class="separator"> or paste your own CSV </p>
+
+        <div class="controls">
+            <textarea id="csv-input" rows="5"
+                placeholder="Paste CSV data here. Example:&#10;Height,Weight&#10;160,55&#10;170,65&#10;..."></textarea>
+        </div>
+        <div class="controls">
+            <label for="x-col-input">X column index:</label>
+            <input type="number" id="x-col-input" value="0" min="0">
+            <label for="y-col-input">Y column index:</label>
+            <input type="number" id="y-col-input" value="1" min="0">
+            <label for="header-check">
+                <input type="checkbox" id="header-check" checked>
+                Has header row
+            </label>
+            <button id="csv-parse-btn">Parse CSV</button>
+        </div>
+
+        <div id="data-preview" class="info-block placeholder">No data loaded.</div>
+
+        <div class="controls" style="margin-top: 1rem;">
+            <button id="compute-btn">Compute Regression</button>
+        </div>
+        <p id="error-output" class="error"></p>
+    </section>
+
+    <section id="regression-results">
+        <h2>Regression Results</h2>
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>Scatter Plot & Regression Lines</h3>
+                <canvas id="canvas-scatter"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Residuals</h3>
+                <canvas id="canvas-residuals"></canvas>
+            </div>
+        </div>
+        <div id="regression-output">
+            <p class="placeholder">Click "Compute Regression" to see results.</p>
+        </div>
+    </section>
+
+    <section id="simulation">
+        <h2>Simulation: Independence vs Uncorrelation</h2>
+        <p>
+            Empirically verifies that independence implies uncorrelation, 
+            and shows that the converse is false (\(Y = X^2\)).
+        </p>
+        <div class="controls">
+            <label for="n-sim-input">n (observations):</label>
+            <input type="number" id="n-sim-input" value="100" min="10" max="10000">
+            <label for="m-sim-input">m (repetitions):</label>
+            <input type="number" id="m-sim-input" value="500" min="10" max="2000">
+            <button id="simulate-btn">Simulate</button>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>Scatter: Independence vs Dependence</h3>
+                <canvas id="canvas-independence"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Distribution of r for Independent Variables</h3>
+                <canvas id="canvas-r-dist"></canvas>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h3>Convergence of r to Theoretical Value</h3>
+            <canvas id="canvas-r-conv"></canvas>
+        </div>
+
+        <div id="simulation-output">
+            <p class="placeholder">Click "Simulate" to see results.</p>
+        </div>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Two regression lines:</strong> the line of Y on X minimizes 
+                vertical distances (prediction of Y given X), while the line of X on Y 
+                minimizes horizontal distances (prediction of X given Y). They coincide 
+                only when \(|r| = 1\). The angle between them increases as \(|r|\) decreases.
+            </li>
+            <li>
+                <strong>r as geometric mean:</strong> the identity 
+                \(r^2 = b_{YX} \cdot d_{XY}\) shows that \(r^2\) is the fraction 
+                of variance explained by the linear relationship, equivalent to \(R^2\).
+            </li>
+            <li>
+                <strong>Causality:</strong> correlation measures linear association, 
+                not causation. Temperature and ice cream sales are correlated, 
+                but neither causes the other, both are driven by season.
+            </li>
+            <li>
+                <strong>Independence vs uncorrelation:</strong> independence is a 
+                stronger condition than uncorrelation. \(Y = X^2\) demonstrates 
+                that perfect deterministic dependence can coexist with zero correlation, 
+                because correlation only captures linear relationships.
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            The Pearson correlation coefficient \(r\) measures the strength and 
+            direction of the linear relationship between two variables. It is 
+            geometrically the cosine of the angle between the centered data vectors, 
+            and algebraically the geometric mean of the two regression slopes. 
+            Independence implies uncorrelation, but not vice versa. Zero correlation 
+            only rules out linear dependence; nonlinear dependence (such as \(Y = X^2\)) 
+            can produce \(r = 0\) while the variables are completely dependent.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
