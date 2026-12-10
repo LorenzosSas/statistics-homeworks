@@ -17,6 +17,7 @@ Weekly homework assignments for the Statistics course - M.Sc. in Cybersecurity, 
 - [HW07 - Statistical Independence & Contingency Tables](https://lorenzossas.github.io/statistics-homeworks/hw07)
 - [HW08 - Convergence & Bayesan Inference](https://lorenzossas.github.io/statistics-homeworks/hw08)
 - [HW09 - Correlation & Regression](https://lorenzossas.github.io/statistics-homeworks/hw09)
+- [HW10 - Poisson Process, Cauchy-Schwarz & Parabolic Regression](https://lorenzossas.github.io/statistics-homeworks/hw10)
 
 ## Tech Stack
 
