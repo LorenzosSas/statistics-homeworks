@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW10 Ex2 - Parabolic Regression & R²</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW10</a>
+
+    <h1>Parabolic Regression & the Coefficient of Determination</h1>
+
+    <section id="model">
+        <h2>The Parabolic Model</h2>
+        <p>
+            Given data \((x_i, y_i)\), \(i = 1, \dots, n\), we fit
+            \(\hat y = a_0 + a_1 x + a_2 x^2\) by minimizing the sum of squared residuals
+            \(SS_{res} = \sum_i (y_i - \hat y_i)^2\). The model is <strong>linear in the parameters</strong>,
+            so ordinary least squares applies. With the design matrix \(X\) whose rows are \((1, x_i, x_i^2)\):
+            \[SS_{res} = \|y - Xa\|^2, \qquad \nabla_a SS_{res} = -2X^\top(y - Xa) = 0
+            \;\Rightarrow\; X^\top X\, a = X^\top y.\]
+            With the power sums \(S_k = \sum_i x_i^k\), this is a \(3 \times 3\) linear system:
+            \[\begin{pmatrix} n & S_1 & S_2 \\ S_1 & S_2 & S_3 \\ S_2 & S_3 & S_4 \end{pmatrix}
+            \begin{pmatrix} a_0 \\ a_1 \\ a_2 \end{pmatrix} =
+            \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix}.\]
+            The system is solved by Gaussian elimination with partial pivoting. It has a unique solution when at least
+            three distinct values of \(x\) occur. The straight line is the same construction with the first
+            two rows and columns.
+        </p>
+        <p>
+            <em>Numerical note:</em> the code centers and scales \(x\) before building the system, because
+            for values like \(x \approx 170\) the entries \(S_4\) and \(n\) differ by many orders of magnitude.
+            The coefficients are converted back to the original units afterwards.
+        </p>
+    </section>
+
+    <section id="r2-theory">
+        <h2>The Coefficient of Determination</h2>
+        <p>
+            \[R^2 = 1 - \frac{SS_{res}}{SS_{tot}}, \qquad SS_{tot} = \sum_i (y_i - \bar y)^2.\]
+        </p>
+        <div class="theorem">
+            <p>
+                <strong>Lemma.</strong> If the model contains an intercept, then
+                \(SS_{tot} = SS_{reg} + SS_{res}\) with \(SS_{reg} = \sum_i (\hat y_i - \bar y)^2\), and
+                \(R^2 = SS_{reg}/SS_{tot} = \big(\text{corr}(y, \hat y)\big)^2 \in [0,1]\).
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                The normal equations say that the residual vector \(e = y - \hat y\) is orthogonal to every
+                column of \(X\), in particular to \(\mathbf{1}\) (so \(\sum e_i = 0\), \(\bar{\hat y} = \bar y\))
+                and to \(\hat y\) (a combination of the columns). Hence
+                \(\sum_i e_i(\hat y_i - \bar y) = 0\) and
+                \[SS_{tot} = \|(\hat y - \bar y) + e\|^2 = SS_{reg} + SS_{res}.\]
+                Moreover \(\sum_i (y_i - \bar y)(\hat y_i - \bar y) = SS_{reg} + \sum_i e_i(\hat y_i - \bar y) = SS_{reg}\), so
+                \[\text{corr}(y,\hat y)^2 = \frac{SS_{reg}^2}{SS_{tot}\,SS_{reg}} = \frac{SS_{reg}}{SS_{tot}} = R^2. \quad \blacksquare\]
+            </p>
+        </div>
+        <p>
+            So \(R^2\) is the fraction of the variance of \(y\) explained by <em>the chosen model</em>.
+            It depends on the model, while Pearson's \(r\) depends only on the pair \((x, y)\)
+            and measures linear association.
+        </p>
+    </section>
+
+    <section id="linear-case">
+        <h2>The Linear Case: \(R^2 = r^2\)</h2>
+        <div class="proof">
+            <p>
+                For a line, \(\hat y_i = \bar y + \frac{S_{xy}}{S_{xx}}(x_i - \bar x)\), where
+                \(S_{xy} = \sum (x_i - \bar x)(y_i - \bar y)\), and similarly \(S_{xx}, S_{yy}\). Then
+                \[SS_{reg} = \frac{S_{xy}^2}{S_{xx}^2}\sum_i (x_i - \bar x)^2 = \frac{S_{xy}^2}{S_{xx}}
+                \;\Rightarrow\; R^2 = \frac{S_{xy}^2}{S_{xx}S_{yy}} = r^2. \quad \blacksquare\]
+            </p>
+        </div>
+        <p>
+            In the linear case \(R^2\) carries no more information than \(r\), and
+            \(R^2 = 1\) forces the points onto a line (the equality case of Cauchy-Schwarz,
+            Exercise 1.B).
+        </p>
+    </section>
+
+    <section id="parabolic-case">
+        <h2>The Parabolic Case: When Does \(R^2 = r^2\)?</h2>
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> Let \(R^2_{par}\) be the coefficient of determination of the parabolic fit
+                and \(r\) the Pearson coefficient of \((x, y)\). Let \(z = (x_i^2)_i\) and \(z^\perp\) its
+                residual after regressing on \((\mathbf{1}, x)\). Then
+                \[R^2_{par} - r^2 = \frac{a_2^2\,\|z^\perp\|^2}{SS_{tot}} \ge 0.\]
+                In particular \(R^2_{par} \ge r^2\), and
+                \(\boxed{R^2_{par} = r^2 \iff a_2 = 0}\).
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                Assume at least 3 distinct \(x_i\), so that \(z^\perp \ne 0\). Then
+                \(\text{span}(\mathbf{1}, x, z) = \text{span}(\mathbf{1}, x) \oplus \text{span}(z^\perp)\)
+                is an orthogonal sum, and the parabolic fitted vector splits as
+                \[\hat y_{par} = \hat y_{lin} + c\, z^\perp, \qquad c = \frac{y \cdot z^\perp}{\|z^\perp\|^2}.\]
+                Since \(z^\perp \perp \mathbf{1}\), the mean is unchanged, and since
+                \(z^\perp \perp (\hat y_{lin} - \bar y)\) the sums of squares add up:
+                \(SS_{reg,par} = SS_{reg,lin} + c^2\|z^\perp\|^2\). Dividing by \(SS_{tot}\) and using
+                \(R^2_{lin} = r^2\) gives the formula once we identify \(c = a_2\): because
+                \(z^\perp = x^2 - (\alpha + \beta x)\), the coefficient of \(x^2\) in
+                \(\hat y_{lin} + c\,z^\perp\) is exactly \(c\). \(\blacksquare\)
+            </p>
+        </div>
+        <p>
+            <strong>Conditions for equality.</strong> \(a_2 = 0\) means \(y\) is orthogonal to \(z^\perp\), i.e.
+            the quadratic term carries no extra information beyond the line. This happens, for instance:
+        </p>
+        <ul>
+            <li>when \(y\) is (exactly or up to orthogonal noise) a linear function of \(x\);</li>
+            <li>
+                when \(x\) is symmetric around its mean and \(y\) is an <em>odd</em> function of \(x - \bar x\)
+                (e.g. a cubic): \(x^2\) is even, \(y\) is odd, so \(y \cdot z^\perp = 0\).
+            </li>
+        </ul>
+        <p>
+            <strong>The opposite extreme.</strong> If \(x\) is symmetric around \(\bar x\) and \(y = (x - \bar x)^2\),
+            then \(\text{Cov}(x, y) = E[(X - \bar X)^3] = 0\), hence \(r = 0\), while
+            \(\hat y_{par} = y\) and \(R^2_{par} = 1\). The linear model explains nothing; the parabolic one explains everything.
+        </p>
+
+        <h3>Differences from the linear case</h3>
+        <ul>
+            <li>
+                <strong>\(R^2\) is not \(r^2\) anymore.</strong> \(R^2_{par} \ge r^2\) always; \(R^2_{par}\) is the squared
+                correlation between \(y\) and \(\hat y\) (the <em>multiple</em> correlation), not between \(y\) and \(x\).
+            </li>
+            <li>
+                <strong>\(R^2\) never decreases when adding terms</strong> (the models are nested). A higher
+                \(R^2\) for the parabola is therefore not a proof that the parabola is "better". The
+                <em>adjusted</em> \(\bar R^2 = 1 - (1 - R^2)\frac{n-1}{n-p-1}\) penalizes the number of
+                parameters \(p\) (here \(p = 2\)), and can go down.
+            </li>
+            <li>
+                <strong>The sign of the relationship is lost.</strong> \(r\) is signed, \(R^2\) is not.
+            </li>
+            <li>
+                <strong>A high \(R^2\) does not validate the model:</strong> residual plots reveal what \(R^2\)
+                hides (see below).
+            </li>
+        </ul>
+    </section>
+
+    <section id="simulator">
+        <h2>Regression Explorer</h2>
+        <div class="controls">
+            <label for="dataset-select">Dataset:</label>
+            <select id="dataset-select"></select>
+        </div>
+        <div id="dataset-description" class="info-block placeholder">
+            Select a dataset.
+        </div>
+    </section>
+
+    <section id="results-section">
+        <h2>Results</h2>
+        <div class="chart-grid">
+            <div class="chart-container">
+                <canvas id="canvas-fit"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="canvas-resid"></canvas>
+            </div>
+        </div>
+        <div class="chart-grid">
+            <div id="results-output"></div>
+            <div class="chart-container">
+                <canvas id="canvas-r2"></canvas>
+            </div>
+        </div>
+        <div id="insight-output"></div>
+    </section>
+
+    <section id="simulation">
+        <h2>Simulation: \(R^2\) Measures Fit, \(r\) Measures Linearity</h2>
+        <p>
+            Data are generated as \(Y = X^2 + \varepsilon\), with \(\varepsilon \sim N(0, \sigma^2)\)
+            and \(X \sim \text{Uniform}(c - 10, c + 10)\). Each point of the charts is the average over
+            \(m\) independent samples of size \(n\).
+        </p>
+        <ul>
+            <li>
+                <strong>Noise sweep (\(c = 0\)):</strong> the relation is the same parabola, symmetric around 0.
+                \(r^2\) stays near 0 for every \(\sigma\) (its small residual value is sampling noise), while \(R^2_{par}\)
+                starts at 1 and decays smoothly with \(\sigma\).
+            </li>
+            <li>
+                <strong>Domain sweep (fixed \(\sigma\)):</strong> the relation \(Y = X^2\) is unchanged, but
+                as the domain slides to positive values the parabola becomes almost a straight line.
+                \(r^2\) rises from 0 to nearly 1 while \(R^2_{par}\) stays high throughout.
+                \(r\) depends on <em>where we look</em> at the data, \(R^2_{par}\) on how well the model captures the
+                relationship.
+            </li>
+        </ul>
+        <div class="controls">
+            <label for="n-input">n (points):</label>
+            <input type="number" id="n-input" value="30" min="5" max="500">
+            <label for="m-input">m (samples):</label>
+            <input type="number" id="m-input" value="200" min="10" max="1000">
+            <label for="sigma-input">σ (domain sweep):</label>
+            <input type="number" id="sigma-input" value="5" min="0" max="200" step="1">
+            <button id="sweep-btn">Run simulation</button>
+        </div>
+        <p id="sweep-error" class="error"></p>
+        <div class="chart-grid">
+            <div class="chart-container">
+                <canvas id="canvas-sweep-noise"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="canvas-sweep-shift"></canvas>
+            </div>
+        </div>
+        <div id="sweep-output"></div>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Dependence is not correlation:</strong> \(Y = X^2\) is a deterministic function of \(X\), yet
+                \(r = 0\) on a symmetric domain. \(r = 0\) means "no <em>linear</em> association", never
+                "independence". This is the same message as the <code>nonlinear</code> dataset of HW09.
+            </li>
+            <li>
+                <strong>Cubic data:</strong> the parabola is the wrong family and \(R^2\) stays moderate
+                (the quadratic coefficient vanishes by symmetry, so the fit collapses on the line). Equality \(R^2 = r^2\)
+                here comes from the symmetric design, not from the quality of the model.
+            </li>
+            <li>
+                <strong>Noise vs misspecification:</strong> a low \(R^2\) can mean a wrong model
+                (cubic data) or a right model with a lot of noise (noisy parabola). The residual plot
+                distinguishes them: systematic structure versus a patternless cloud.
+            </li>
+            <li>
+                <strong>Overfitting:</strong> since \(R^2\) cannot decrease with more terms,
+                a degree-\((n-1)\) polynomial gives \(R^2 = 1\) on any dataset. Adjusted \(R^2\) or
+                out-of-sample validation are needed to compare models.
+            </li>
+            <li>
+                <strong>Causality:</strong> as in HW09, a good fit measures association and not causation.
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            Fitting a parabola is still a linear least-squares problem, solved through a \(3 \times 3\) normal system.
+            The coefficient of determination \(R^2\) quantifies how much variance the <em>chosen model</em> explains.
+            For the straight line it coincides with \(r^2\); for the parabola
+            \(R^2 - r^2 = a_2^2 \|z^\perp\|^2 / SS_{tot} \ge 0\), with equality exactly when the quadratic term
+            vanishes. The case \(Y = X^2\) shows the difference at its sharpest: \(r = 0\) and \(R^2 = 1\).
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
