@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW10 - Poisson Process & Regression</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to Homeworks</a>
+
+    <h1>Poisson Processes, Cauchy-Schwarz & Polynomial Regression</h1>
+
+    <section id="overview">
+        <h2>Overview</h2>
+        <p>
+            This homework has two parts. The first studies the Poisson process, the
+            basic model for events that occur "at random" in continuous time, and proves
+            the Cauchy-Schwarz inequality. The second extends the regression of
+            <a href="../hw09/">HW09</a> from a straight line to a parabola and asks
+            what the coefficient of determination \(R^2\) really measures.
+        </p>
+    </section>
+
+    <section id="ex1-preview">
+        <h2>Exercise 1 - Poisson Process & Cauchy-Schwarz</h2>
+        <p>
+            A Poisson process with rate \(\lambda\) has independent, exponentially
+            distributed interarrival times. As a consequence, the \(k\)-th arrival time
+            is Gamma-distributed and the number of events in \([0,T]\) is Poisson.
+        </p>
+        <ul>
+            <li>
+                <strong>Interarrival times</strong> - \(T_k \sim \text{Exp}(\lambda)\), i.i.d.
+            </li>
+            <li>
+                <strong>Arrival times</strong> - \(S_k = T_1 + \dots + T_k \sim \text{Gamma}(k, \lambda)\).
+            </li>
+            <li>
+                <strong>Counts</strong> - \(N(T) \sim \text{Poisson}(\lambda T)\).
+            </li>
+            <li>
+                <strong>Cauchy-Schwarz</strong> - \(|x \cdot y| \le \|x\|\,\|y\|\), the reason
+                why the Pearson coefficient is normalized to \([-1,1]\). Hölder's inequality
+                is proved as a generalization.
+            </li>
+        </ul>
+        <a href="./ex1/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 1 →</h3>
+                <p>Poisson process - proofs, simulation, Cauchy-Schwarz demo</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="ex2-preview">
+        <h2>Exercise 2 - Parabolic Regression & R²</h2>
+        <p>
+            Fitting \(\hat y = a_0 + a_1 x + a_2 x^2\) is still ordinary least squares,
+            because the model is linear in the parameters. The interesting part is the
+            interpretation of the results:
+        </p>
+        <ul>
+            <li>
+                <strong>\(R^2\)</strong> measures how well the <em>chosen model</em> fits the data.
+            </li>
+            <li>
+                <strong>Pearson's \(r\)</strong> measures only <em>linear</em> association.
+            </li>
+            <li>
+                For \(Y = X^2\) on a symmetric domain, \(r = 0\) but the parabolic
+                \(R^2 = 1\).
+            </li>
+        </ul>
+        <a href="./ex2/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 2 →</h3>
+                <p>Parabolic regression - normal equations, R² vs r², simulations</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="connections">
+        <h2>Connections to Previous Homeworks</h2>
+        <ul>
+            <li>
+                <strong>HW08</strong> - the law of large numbers gives
+                \(N(t)/t \to \lambda\) almost surely, and the CLT gives
+                \((N(t) - \lambda t)/\sqrt{\lambda t} \to N(0,1)\). The \(\sqrt{n}\)
+                normalization of Exercise 1 of HW08 reappears here.
+            </li>
+            <li>
+                <strong>HW09</strong> - Pearson's correlation and linear regression.
+                Cauchy-Schwarz explains why \(|r| \le 1\), and Exercise 2 shows that
+                \(R^2 = r^2\) is a property of the <em>linear</em> model only.
+            </li>
+        </ul>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW10 Ex1 - Poisson Process & Cauchy-Schwarz</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW10</a>
+
+    <h1>Poisson Process & Cauchy-Schwarz Inequality</h1>
+
+    <section id="definition">
+        <h2>The Poisson Process</h2>
+        <p>
+            A counting process \((N(t))_{t \ge 0}\), where \(N(t)\) is the number of events
+            in \([0,t]\), is a <strong>Poisson process with rate \(\lambda > 0\)</strong> if:
+        </p>
+        <ul>
+            <li>(i) \(N(0) = 0\);</li>
+            <li>(ii) <strong>independent increments</strong>: counts on disjoint intervals are independent;</li>
+            <li>(iii) <strong>stationary increments</strong>: the law of \(N(t+s) - N(s)\) depends only on \(t\);</li>
+            <li>(iv) in a short interval: \(P(N(h) = 1) = \lambda h + o(h)\) and \(P(N(h) \ge 2) = o(h)\).</li>
+        </ul>
+        <p>
+            Let \(S_k = \inf\{t : N(t) \ge k\}\) be the <strong>k-th arrival time</strong>
+            (\(S_0 = 0\)) and \(T_k = S_k - S_{k-1}\) the <strong>k-th interarrival time</strong>.
+            Then \(S_k = T_1 + \dots + T_k\) and the key link between counts and times is:
+            \[\{S_k \le t\} = \{N(t) \ge k\} \tag{$\star$}\]
+        </p>
+    </section>
+
+    <section id="results">
+        <h2>Theoretical Results and Proofs</h2>
+
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> For a Poisson process with rate \(\lambda\):
+                (a) \(N(t) \sim \text{Poisson}(\lambda t)\);
+                (b) \(T_1, T_2, \dots\) are i.i.d. \(\text{Exp}(\lambda)\);
+                (c) \(S_k \sim \text{Gamma}(k, \lambda)\), with density
+                \(f_{S_k}(t) = \dfrac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}\) for \(t \ge 0\).
+            </p>
+        </div>
+
+        <h3>(a) Counts are Poisson</h3>
+        <div class="proof">
+            <p>
+                Let \(p_n(t) = P(N(t) = n)\). For \(n = 0\), independent and stationary increments give
+                \(p_0(t+h) = P(N(t) = 0)\,P(N(t+h) - N(t) = 0) = p_0(t)\,p_0(h)\), and by (iv)
+                \(p_0(h) = 1 - \lambda h + o(h)\). Hence
+                \[\frac{p_0(t+h) - p_0(t)}{h} = -\lambda p_0(t) + o(1)
+                \;\Rightarrow\; p_0' = -\lambda p_0,\; p_0(0) = 1
+                \;\Rightarrow\; p_0(t) = e^{-\lambda t}.\]
+            </p>
+            <p>
+                For \(n \ge 1\), splitting on the number of events in \((t, t+h]\)
+                (zero, exactly one, or two or more):
+                \[p_n(t+h) = p_n(t)(1 - \lambda h) + p_{n-1}(t)\,\lambda h + o(h)
+                \;\Rightarrow\; p_n' = -\lambda p_n + \lambda p_{n-1}.\]
+                Put \(q_n(t) = e^{\lambda t} p_n(t)\). Then \(q_n' = \lambda q_{n-1}\), \(q_0 = 1\),
+                \(q_n(0) = 0\) for \(n \ge 1\). By induction \(q_n(t) = (\lambda t)^n / n!\):
+                if it holds for \(n-1\),
+                \[q_n(t) = \int_0^t \lambda \frac{(\lambda s)^{n-1}}{(n-1)!}\,ds = \frac{(\lambda t)^n}{n!}.\]
+                Therefore \(p_n(t) = e^{-\lambda t}(\lambda t)^n / n!\), i.e. \(N(t) \sim \text{Poisson}(\lambda t)\),
+                with \(E[N(t)] = \text{Var}(N(t)) = \lambda t\). \(\blacksquare\)
+            </p>
+        </div>
+
+        <h3>(b) Interarrival times are i.i.d. exponential</h3>
+        <div class="proof">
+            <p>
+                By \((\star)\) with \(k = 1\): \(P(T_1 > t) = P(N(t) = 0) = e^{-\lambda t}\), so
+                \(T_1 \sim \text{Exp}(\lambda)\).
+            </p>
+            <p>
+                Now condition on \(S_1 = s\). The event \(\{T_2 > t\}\) is "no arrivals in \((s, s+t]\)",
+                that is \(\{N(s+t) - N(s) = 0\}\). By independent increments this event is independent
+                of everything that happened up to time \(s\) (in particular of \(T_1\)), and by stationarity
+                its probability is \(e^{-\lambda t}\), whatever \(s\) is:
+                \[P(T_2 > t \mid T_1 = s) = e^{-\lambda t}.\]
+                So \(T_2\) is independent of \(T_1\) and \(\text{Exp}(\lambda)\). Repeating the argument at
+                \(S_2, S_3, \dots\) gives that all \(T_k\) are i.i.d. \(\text{Exp}(\lambda)\), with
+                \(E[T_k] = 1/\lambda\) and \(\text{Var}(T_k) = 1/\lambda^2\). \(\blacksquare\)
+            </p>
+            <p>
+                <em>Remark.</em> Conditioning on \(\{S_n = s\}\), an event of probability zero, is made
+                rigorous by the strong Markov property of \(N\) at the stopping time \(S_n\).
+            </p>
+        </div>
+
+        <h3>(c) Arrival times are Gamma</h3>
+        <div class="proof">
+            <p>
+                By \((\star)\) and part (a), the CDF of \(S_k\) is
+                \[F_k(t) = P(N(t) \ge k) = 1 - \sum_{j=0}^{k-1} p_j(t),
+                \qquad p_j(t) = e^{-\lambda t}\frac{(\lambda t)^j}{j!}.\]
+                From \(p_j' = \lambda(p_{j-1} - p_j)\) (with \(p_{-1} = 0\)) the sum telescopes:
+                \[f_k(t) = F_k'(t) = -\lambda \sum_{j=0}^{k-1} (p_{j-1}(t) - p_j(t)) = \lambda p_{k-1}(t)
+                = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!},\]
+                which is the \(\text{Gamma}(k, \lambda)\) density. \(\blacksquare\)
+            </p>
+            <p>
+                <em>Alternative proof.</em> \(S_k\) is the sum of \(k\) i.i.d. \(\text{Exp}(\lambda)\) variables
+                by (b). The MGF of \(\text{Exp}(\lambda)\) is \(\frac{\lambda}{\lambda - s}\) for \(s \lt \lambda\),
+                so \(M_{S_k}(s) = \left(\frac{\lambda}{\lambda - s}\right)^k\), the MGF of \(\text{Gamma}(k,\lambda)\).
+                Hence \(E[S_k] = k/\lambda\) and \(\text{Var}(S_k) = k/\lambda^2\).
+            </p>
+        </div>
+    </section>
+
+    <section id="algorithm">
+        <h2>Simulation Algorithm</h2>
+        <p>Part (b) gives a direct way to simulate the process:</p>
+        <ul>
+            <li>Draw \(U \sim \text{Uniform}(0,1)\) and set \(T = -\ln(1 - U)/\lambda\).</li>
+            <li>Accumulate \(S_k = T_1 + \dots + T_k\) until time \(T_{\max}\) is exceeded.</li>
+            <li>Read off \(N(t) = \#\{k : S_k \le t\}\).</li>
+        </ul>
+        <p>
+            <strong>Why step 1 works (inverse transform).</strong>
+            \(T > t \iff \ln(1-U) \lt -\lambda t \iff 1 - U \lt e^{-\lambda t}\), and since
+            \(1 - U \sim \text{Uniform}(0,1)\), \(P(T > t) = e^{-\lambda t}\): exactly the \(\text{Exp}(\lambda)\) survival
+            function. Using \(1-U\) instead of \(U\) avoids \(\ln 0\), since <code>Math.random()</code> can return 0.
+        </p>
+    </section>
+
+    <section id="simulator">
+        <h2>Simulator</h2>
+        <p>
+            Each of the \(m\) replications is one independent Poisson process. From it we collect
+            the first \(k\) interarrival times, the \(k\)-th arrival time and the count \(N(T)\).
+        </p>
+        <div class="controls">
+            <label for="lambda-input">λ (rate):</label>
+            <input type="number" id="lambda-input" value="2" min="0.1" max="20" step="0.1">
+            <label for="t-input">T (horizon):</label>
+            <input type="number" id="t-input" value="10" min="0.1" max="100" step="0.5">
+            <label for="k-input">k (arrival index):</label>
+            <input type="number" id="k-input" value="5" min="1" max="50">
+            <label for="m-input">m (processes):</label>
+            <input type="number" id="m-input" value="1000" min="100" max="5000">
+            <button id="simulate-btn">Simulate</button>
+        </div>
+        <p id="error-output" class="error"></p>
+    </section>
+
+    <section id="sim-results">
+        <h2>Simulation Results</h2>
+
+        <div class="chart-container">
+            <h3>Sample paths N(t) - step functions</h3>
+            <canvas id="canvas-path"></canvas>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>Interarrival times</h3>
+                <canvas id="canvas-inter"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>k-th arrival time</h3>
+                <canvas id="canvas-arrival"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Counts N(T)</h3>
+            <canvas id="canvas-count"></canvas>
+        </div>
+
+        <div id="stats-output"></div>
+    </section>
+
+    <section id="cauchy-schwarz">
+        <h2>1.B Cauchy-Schwarz Inequality</h2>
+
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> For \(x, y \in \mathbb{R}^n\):
+                \[|x \cdot y| \le \|x\|\,\|y\|,\]
+                with equality if and only if \(x\) and \(y\) are linearly dependent.
+            </p>
+        </div>
+
+        <div class="proof">
+            <p>
+                If \(y = 0\) both sides are \(0\) (and \(x, y\) are dependent). Otherwise, for every
+                \(t \in \mathbb{R}\):
+                \[0 \le \|x - t y\|^2 = \|x\|^2 - 2t\,(x \cdot y) + t^2 \|y\|^2.\]
+                This is a quadratic in \(t\) with leading coefficient \(\|y\|^2 > 0\) which is never negative,
+                so its discriminant is \(\le 0\):
+                \[4 (x \cdot y)^2 - 4 \|x\|^2 \|y\|^2 \le 0 \;\Rightarrow\; |x \cdot y| \le \|x\|\,\|y\|.\]
+                Equivalently, take the minimizer \(t^* = \frac{x \cdot y}{\|y\|^2}\):
+                \(0 \le \|x - t^* y\|^2 = \|x\|^2 - \frac{(x \cdot y)^2}{\|y\|^2}\).
+                Equality holds iff \(x = t^* y\), i.e. iff \(x\) and \(y\) are dependent. \(\blacksquare\)
+            </p>
+        </div>
+
+        <h3>Geometric meaning</h3>
+        <p>
+            \(x \cdot y = \|x\|\,\|y\| \cos\theta\), so the inequality says \(|\cos\theta| \le 1\).
+            The vector \(t^* y\) is the orthogonal projection of \(x\) onto \(y\): the same
+            least-squares idea behind regression.
+        </p>
+
+        <h3>Why it normalizes the Pearson coefficient</h3>
+        <p>
+            Let \(\tilde x = x - \bar x \mathbf{1}\) and \(\tilde y = y - \bar y \mathbf{1}\) be the centered
+            data vectors. Then
+            \[r = \frac{\tilde x \cdot \tilde y}{\|\tilde x\|\,\|\tilde y\|} \in [-1, 1]\]
+            by Cauchy-Schwarz, and \(r = \pm 1\) iff \(\tilde y = t \tilde x\), i.e. iff all points lie
+            on a line. For random variables the same proof, with the inner product
+            \(\langle X, Y \rangle = E[XY]\), gives \(|\text{Cov}(X,Y)| \le \sigma_X \sigma_Y\).
+        </p>
+
+        <h3>Interactive demo</h3>
+        <p>
+            Vector \(x\) is fixed (\(\|x\| = 3\)). Move \(y\): the green segment is the projection of \(y\)
+            on \(x\), and since it cannot exceed the radius \(\|y\|\) of the dashed circle,
+            \(x \cdot y = \|x\| \cdot (\text{projection}) \le \|x\|\,\|y\|\).
+        </p>
+        <div class="demo-grid">
+            <div class="chart-container">
+                <canvas id="canvas-cs" width="420" height="420"></canvas>
+            </div>
+            <div>
+                <div class="controls">
+                    <label for="cs-angle">Angle of y:</label>
+                    <input type="range" id="cs-angle" min="0" max="360" step="1" value="40">
+                </div>
+                <div class="controls">
+                    <label for="cs-length">‖y‖:</label>
+                    <input type="range" id="cs-length" min="0.5" max="5" step="0.1" value="2.5">
+                </div>
+                <div id="cs-output" class="stat-block"></div>
+            </div>
+        </div>
+
+        <h3>Optional: Hölder's inequality</h3>
+        <div class="theorem">
+            <p>
+                <strong>Theorem (Hölder).</strong> Let \(p, q > 1\) with \(\frac{1}{p} + \frac{1}{q} = 1\).
+                For \(x, y \in \mathbb{R}^n\):
+                \[\sum_{i=1}^n |x_i y_i| \le \|x\|_p\,\|y\|_q, \qquad \|x\|_p = \Big(\sum_i |x_i|^p\Big)^{1/p}.\]
+                For \(p = q = 2\) this is Cauchy-Schwarz (the left side is \(\ge |x \cdot y|\)).
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                <strong>Step 1 (Young).</strong> For \(a, b \ge 0\): \(ab \le \frac{a^p}{p} + \frac{b^q}{q}\).
+                It is trivial if \(a = 0\) or \(b = 0\); otherwise, by concavity of \(\ln\),
+                \[\ln\Big(\frac{a^p}{p} + \frac{b^q}{q}\Big) \ge \frac{1}{p}\ln a^p + \frac{1}{q}\ln b^q = \ln(ab).\]
+            </p>
+            <p>
+                <strong>Step 2.</strong> If \(x = 0\) or \(y = 0\) there is nothing to prove. Otherwise set
+                \(a_i = |x_i|/\|x\|_p\) and \(b_i = |y_i|/\|y\|_q\) and apply Young to each term:
+                \[\sum_i a_i b_i \le \frac{1}{p}\sum_i a_i^p + \frac{1}{q}\sum_i b_i^q = \frac{1}{p} + \frac{1}{q} = 1,\]
+                because \(\sum_i a_i^p = 1 = \sum_i b_i^q\). Multiplying by \(\|x\|_p \|y\|_q\) gives the claim.
+                Equality holds iff \(|y_i|^q\) is proportional to \(|x_i|^p\). \(\blacksquare\)
+            </p>
+        </div>
+        <p>Numerical check on random vectors in \(\mathbb{R}^5\):</p>
+        <div class="controls">
+            <label for="holder-p">p:</label>
+            <input type="range" id="holder-p" min="1.1" max="10" step="0.1" value="2">
+            <button id="holder-new">New random vectors</button>
+        </div>
+        <div id="holder-output" class="stat-block"></div>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Why exponential?</strong> The exponential is the only continuous distribution with the
+                memoryless property \(P(T > s + t \mid T > s) = P(T > t)\). A process whose future does not depend on its
+                past must therefore have exponential waiting times.
+            </li>
+            <li>
+                <strong>Connection with HW08:</strong> by the strong LLN, \(N(t)/t \to \lambda\) almost sure,
+                and since \(\text{Var}(N(t)) = \lambda t\) the CLT gives
+                \((N(t) - \lambda t)/\sqrt{\lambda t} \xrightarrow{d} N(0,1)\). Again the \(\sqrt{n}\)-type normalization.
+            </li>
+            <li>
+                <strong>Dispersion index:</strong> \(\text{Var}(N)/E[N] = 1\) is a fingerprint of the Poisson law.
+                Real event streams (e.g. login attempts, network traffic) are often bursty, with an index
+                above 1 (<em>overdispersion</em>), a sign that the Poisson model is too simple.
+            </li>
+            <li>
+                <strong>Alternative simulation:</strong> conditional on \(N(T) = n\), the arrival times are
+                distributed as the order statistics of \(n\) i.i.d. \(\text{Uniform}(0,T)\) variables.
+            </li>
+            <li>
+                <strong>Statistical tests:</strong> the KS test rejects a true model about 5% of the time,
+                by construction. A single rejection is not evidence against the theory; a systematic one is.
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            The Poisson process is fully characterized by independent exponential interarrival times.
+            From this single fact follow the Gamma law of the arrival times and the Poisson law of the counts,
+            two faces of the identity \(\{S_k \le t\} = \{N(t) \ge k\}\). The simulation agrees with the theory within
+            sampling error. Cauchy-Schwarz, proved with a one-line quadratic argument, is what keeps the Pearson
+            coefficient in \([-1, 1]\), and Hölder's inequality extends it to all conjugate exponents.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
