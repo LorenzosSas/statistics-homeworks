@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW11 - Diffusions, Poisson Limit & Probability Inequalities</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to Homeworks</a>
+
+    <h1>Diffusions, Poisson Limit & Probability Inequalities</h1>
+
+    <section id="overview">
+        <h2>Overview</h2>
+        <p>
+            This homework moves from the Poisson process of <a href="../hw10/">HW10</a> to continuous-time stochastic
+            processes, and then to two classical tools of probability: the law of rare events and the tail inequalities
+            of Markov and Chebyshev.
+        </p>
+    </section>
+
+    <section id="ex1-preview">
+        <h2>Exercise 1 - Geometric Brownian Motion vs Ornstein-Uhlenbeck</h2>
+        <p>
+            The simulation of HW10 is extended: the compensated Poisson process, suitably rescaled, converges to Brownian
+            motion, which drives two models with opposite behavior.
+        </p>
+        <ul>
+            <li>
+                <strong>GBM</strong> - \(dS = \mu S\,dt + \sigma S\,dW\): multiplicative noise, log-normal law,
+                variance that explodes.
+            </li>
+            <li>
+                <strong>Ornstein-Uhlenbeck</strong> - \(dX = \theta(m - X)\,dt + \sigma\,dW\): additive noise, mean reversion,
+                normal stationary law.
+            </li>
+            <li>
+                <strong>Comparison and calibration</strong> - same random shocks for both, exact and Euler schemes,
+                parameters recovered with Welford's recurrence and linear regression.
+            </li>
+        </ul>
+        <a href="./ex1/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 1 →</h3>
+                <p>GBM vs Ornstein-Uhlenbeck - Itô, exact solutions, simulation, calibration</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="ex2-preview">
+        <h2>Exercise 2 - Poisson Limit & Markov-Chebyshev</h2>
+        <ul>
+            <li>
+                <strong>2.A</strong> - with \(np_i = \lambda_i\) fixed, the multinomial converges to independent
+                Poisson laws; the distance decays like \(1/n\) and the negative correlation vanishes.
+            </li>
+            <li>
+                <strong>2.B</strong> - proofs of Markov's and Chebyshev's inequalities (discrete and continuous
+                case, Cantelli and Chernoff as extensions), extremal laws and how loose the bounds are.
+            </li>
+        </ul>
+        <a href="./ex2/" class="exercise-link">
+            <div class="exercise-card">
+                <h3>Exercise 2 →</h3>
+                <p>Poisson limit of the multinomial - Markov and Chebyshev inequalities</p>
+            </div>
+        </a>
+    </section>
+
+    <section id="connections">
+        <h2>Connections to Previous Homeworks</h2>
+        <ul>
+            <li>
+                <strong>HW04 / HW08</strong> - the \(\sqrt{n}\) scaling that turns random walks into Brownian motion;
+                Chebyshev gives the weak law of large numbers and \(L^2 \Rightarrow\) in probability.
+            </li>
+            <li>
+                <strong>HW05 / HW09</strong> - Welford's recurrence and linear regression are the tools used to
+                calibrate GBM and Ornstein-Uhlenbeck.
+            </li>
+            <li>
+                <strong>HW07</strong> - independence: the multinomial counts are dependent for every finite \(n\) and
+                become independent in the Poisson limit.
+            </li>
+            <li>
+                <strong>HW10</strong> - the Poisson process and its counts, the starting point of the exercises.
+            </li>
+        </ul>
+    </section>
+
+</body>
+</html>

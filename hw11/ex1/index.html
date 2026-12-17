@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW11 Ex1 - GBM vs Ornstein-Uhlenbeck</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW11</a>
+
+    <h1>Geometric Brownian Motion vs Mean-Reverting Ornstein-Uhlenbeck</h1>
+
+    <section id="bm">
+        <h2>From the Poisson Process to Brownian Motion</h2>
+        <p>
+            Both processes of this exercise are driven by a <strong>Brownian motion</strong>
+            \((W_t)_{t \ge 0}\): \(W_0 = 0\), independent increments,
+            \(W_t - W_s \sim N(0, t-s)\), continuous paths. It is the continuous-time limit of the
+            random walk of HW04 and of the Poisson process of HW10.
+        </p>
+        <div class="theorem">
+            <p>
+                <strong>Proposition.</strong> Let \(N_\lambda\) be a Poisson process with rate \(\lambda\) and
+                \[W_\lambda(t) = \frac{N_\lambda(t) - \lambda t}{\sqrt{\lambda}}.\]
+                Then \(W_\lambda\) has independent increments with \(E[W_\lambda(t)] = 0\) and
+                \(\text{Var}(W_\lambda(t) - W_\lambda(s)) = t - s\) for every \(\lambda\), and
+                \(W_\lambda(t) \xrightarrow{d} N(0, t)\) as \(\lambda \to \infty\).
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                Independence of increments is inherited from \(N_\lambda\), and
+                \(\text{Var}(N_\lambda(t) - N_\lambda(s)) = \lambda(t-s)\) gives the variance.
+                For the law, use the Poisson MGF \(E[e^{uN_\lambda(t)}] = \exp(\lambda t (e^u - 1))\) with
+                \(u = s/\sqrt{\lambda}\):
+                \[\ln E\big[e^{sW_\lambda(t)}\big] = \lambda t\big(e^{s/\sqrt{\lambda}} - 1\big) - s\sqrt{\lambda}\,t
+                = \lambda t\Big(\frac{s}{\sqrt{\lambda}} + \frac{s^2}{2\lambda} + O(\lambda^{-3/2})\Big) - s\sqrt{\lambda}\,t
+                = \frac{s^2 t}{2} + O(\lambda^{-1/2}),\]
+                which tends to \(s^2 t/2\), the log-MGF of \(N(0,t)\). Independence of increments then gives the
+                convergence of all finite-dimensional laws. Convergence of the whole path (tightness) is the
+                <em>functional CLT</em> (Donsker), which we quote without proof. \(\blacksquare\)
+            </p>
+        </div>
+        <p>
+            This is the same \(\sqrt{n}\) scaling as HW08. The jumps of \(W_\lambda\) have size \(1/\sqrt{\lambda}\), so the
+            limit paths are continuous. The plot below uses the Poisson simulator of HW10
+            (<code>poissonArrivals</code>) to build \(W_\lambda\): increase \(\lambda\) and watch the staircase turn into
+            a Brownian path, inside the envelope \(\pm 2\sqrt{t}\).
+        </p>
+        <div class="controls">
+            <label for="bridge-lambda">λ:</label>
+            <input type="number" id="bridge-lambda" value="50" min="1" max="2000">
+            <button id="bridge-btn">Draw</button>
+        </div>
+        <p id="bridge-error" class="error"></p>
+        <div class="chart-container">
+            <canvas id="canvas-bridge"></canvas>
+        </div>
+        <div id="bridge-output"></div>
+    </section>
+
+    <section id="gbm-theory">
+        <h2>Geometric Brownian Motion</h2>
+        <p>
+            \(dS_t = \mu S_t\,dt + \sigma S_t\,dW_t\), with \(S_0 > 0\): the relative change is
+            a drift plus noise proportional to the current level (<strong>multiplicative noise</strong>).
+        </p>
+
+        <h3>Itô's lemma</h3>
+        <div class="theorem">
+            <p>
+                <strong>Lemma (Itô).</strong> If \(dX_t = a\,dt + b\,dW_t\) and \(f \in C^2\), then
+                \[df(X_t) = \Big(a f'(X_t) + \tfrac{1}{2} b^2 f''(X_t)\Big)dt + b f'(X_t)\,dW_t.\]
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                <strong>Key ingredient (quadratic variation).</strong> For the partition \(t_k = kt/n\) of \([0,t]\)
+                let \(Q_n = \sum_{k=1}^n (W_{t_k} - W_{t_{k-1}})^2\). The increments are independent
+                \(N(0, t/n)\), so \(E[Q_n] = n \cdot \frac{t}{n} = t\) and, since \(\text{Var}(Z^2) = 2\) for
+                \(Z \sim N(0,1)\),
+                \[\text{Var}(Q_n) = n \cdot 2\Big(\frac{t}{n}\Big)^2 = \frac{2t^2}{n}
+                \;\Rightarrow\; E\big[(Q_n - t)^2\big] = \frac{2t^2}{n} \to 0.\]
+                So \(\sum (\Delta W)^2 \to t\) <em>in \(L^2\)</em> (HW08): informally \((dW)^2 = dt\), while
+                \(dt\,dW = (dt)^2 = 0\).
+            </p>
+            <p>
+                <strong>Sketch of the lemma.</strong> By Taylor, over one step
+                \(\Delta f = f'\,\Delta X + \tfrac{1}{2} f''\,(\Delta X)^2 + \dots\), and
+                \((\Delta X)^2 = b^2 (\Delta W)^2 + O(\Delta t^{3/2})\). Summing over the partition, the first term gives the
+                stochastic integral, the second converges to \(\tfrac{1}{2}\int b^2 f''\,dt\) by the quadratic-variation
+                result, and the remainder vanishes. The rigorous limit for non-constant \(b\) needs the construction of the
+                stochastic integral, which we take for granted: this is a sketch, not a complete proof.
+            </p>
+        </div>
+
+        <h3>Solution and moments</h3>
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> The solution is
+                \(S_t = S_0 \exp\big((\mu - \tfrac{\sigma^2}{2})t + \sigma W_t\big)\), so \(S_t\) is log-normal:
+                \(\ln S_t \sim N\big(\ln S_0 + (\mu - \tfrac{\sigma^2}{2})t,\ \sigma^2 t\big)\), and
+                \[E[S_t] = S_0 e^{\mu t}, \qquad \text{Var}(S_t) = S_0^2 e^{2\mu t}\big(e^{\sigma^2 t} - 1\big),
+                \qquad \text{median}(S_t) = S_0 e^{(\mu - \sigma^2/2)t}.\]
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                Apply Itô to \(f(S) = \ln S\) with \(a = \mu S\), \(b = \sigma S\): since \(f' = 1/S\) and \(f'' = -1/S^2\),
+                \[d\ln S_t = \Big(\mu - \frac{\sigma^2}{2}\Big)dt + \sigma\,dW_t.\]
+                The coefficients are now constant, so integrating gives the formula for \(S_t\). The term
+                \(-\sigma^2/2\) is the <em>Itô correction</em>.
+            </p>
+            <p>
+                The moments follow from the closed form and the normal MGF \(E[e^{uZ}] = e^{u^2/2}\), with
+                \(W_t = \sqrt{t}\,Z\):
+                \[E[S_t^q] = S_0^q \exp\Big(q\big(\mu - \tfrac{\sigma^2}{2}\big)t + \tfrac{q^2\sigma^2 t}{2}\Big).\]
+                For \(q = 1\) this is \(S_0 e^{\mu t}\); for \(q = 2\) it is \(S_0^2 e^{2\mu t + \sigma^2 t}\), hence the
+                variance. The median of a log-normal is the exponential of the mean of the logarithm. \(\blacksquare\)
+            </p>
+        </div>
+        <p>
+            <strong>Exact simulation.</strong> Independent increments give
+            \(S_{t+\Delta} = S_t \exp\big((\mu - \tfrac{\sigma^2}{2})\Delta + \sigma\sqrt{\Delta}\,Z\big)\) with
+            \(Z \sim N(0,1)\): no discretization error. The <strong>Euler-Maruyama</strong> scheme
+            \(S_{t+\Delta} = S_t(1 + \mu\Delta + \sigma\sqrt{\Delta}\,Z)\) has strong error of order \(\sqrt{\Delta}\) and can become negative.
+        </p>
+    </section>
+
+    <section id="ou-theory">
+        <h2>Mean-Reverting Ornstein-Uhlenbeck Process</h2>
+        <p>
+            \(dX_t = \theta(m - X_t)\,dt + \sigma\,dW_t\), with \(\theta, \sigma > 0\): the drift pulls the process toward
+            the long-run level \(m\) with speed \(\theta\), while the noise is <strong>additive</strong> (constant).
+        </p>
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> The solution is
+                \[X_t = m + (X_0 - m)e^{-\theta t} + \sigma\int_0^t e^{-\theta(t-s)}\,dW_s,\]
+                so \(X_t \sim N\big(m + (X_0 - m)e^{-\theta t},\ \tfrac{\sigma^2}{2\theta}(1 - e^{-2\theta t})\big)\).
+                As \(t \to \infty\) the law converges to the <strong>stationary distribution</strong>
+                \(N\big(m, \tfrac{\sigma^2}{2\theta}\big)\). For \(s \le t\):
+                \(\text{Cov}(X_s, X_t) = \tfrac{\sigma^2}{2\theta}\big(e^{-\theta(t-s)} - e^{-\theta(t+s)}\big)\), so in the
+                stationary regime \(\text{Corr}(X_s, X_{s+\tau}) = e^{-\theta\tau}\). The mean deviation from \(m\) halves
+                in the <strong>half-life</strong> \(\ln 2/\theta\).
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                The factor \(e^{\theta t}\) is deterministic and of finite variation, so the ordinary product rule holds (no
+                Itô correction):
+                \[d\big(e^{\theta t}X_t\big) = e^{\theta t}(\theta X_t\,dt + dX_t) = e^{\theta t}\big(\theta m\,dt + \sigma\,dW_t\big).\]
+                Integrating on \([0,t]\) and multiplying by \(e^{-\theta t}\) gives the formula for \(X_t\).
+            </p>
+            <p>
+                For a deterministic \(g\), the Wiener integral \(\int_0^t g(s)\,dW_s\) is the \(L^2\)-limit of
+                \(\sum_k g(s_k)\,\Delta W_k\), a sum of independent \(N(0, g(s_k)^2\Delta s)\) variables: hence it is normal with mean 0
+                and variance \(\int_0^t g(s)^2\,ds\). With \(g(s) = \sigma e^{-\theta(t-s)}\):
+                \[\text{Var}(X_t) = \sigma^2\int_0^t e^{-2\theta(t-s)}ds = \frac{\sigma^2}{2\theta}\big(1 - e^{-2\theta t}\big).\]
+                The same computation with two weights gives the covariance for \(s \le t\):
+                \(\sigma^2\int_0^s e^{-\theta(t-u)}e^{-\theta(s-u)}du = \tfrac{\sigma^2}{2\theta}\big(e^{-\theta(t-s)} - e^{-\theta(t+s)}\big)\).
+                Letting \(s, t \to \infty\) with \(t - s = \tau\) gives the stationary covariance. \(\blacksquare\)
+            </p>
+        </div>
+        <p>
+            <strong>Exact simulation and link with HW09.</strong> The same argument over one step gives
+            \(X_{t+\Delta} = m + (X_t - m)e^{-\theta\Delta} + \sigma\sqrt{\tfrac{1 - e^{-2\theta\Delta}}{2\theta}}\,Z\).
+            This is an <strong>AR(1)</strong> \(X_{k+1} = a + b X_k + \varepsilon_k\) with
+            \(b = e^{-\theta\Delta}\), \(a = m(1 - b)\) and \(\text{Var}(\varepsilon) = \sigma^2\tfrac{1 - b^2}{2\theta}\):
+            a linear regression of \(X_{k+1}\) on \(X_k\) recovers the parameters (see Calibration below).
+        </p>
+    </section>
+
+    <section id="comparison">
+        <h2>GBM vs OU at a Glance</h2>
+        <table>
+            <thead>
+                <tr><th></th><th>GBM</th><th>Ornstein-Uhlenbeck</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>SDE</td><td>\(dS = \mu S\,dt + \sigma S\,dW\)</td><td>\(dX = \theta(m - X)\,dt + \sigma\,dW\)</td></tr>
+                <tr><td>Noise</td><td>multiplicative (proportional to \(S\))</td><td>additive (constant)</td></tr>
+                <tr><td>Law at time \(t\)</td><td>log-normal</td><td>normal</td></tr>
+                <tr><td>Mean</td><td>\(S_0 e^{\mu t}\)</td><td>\(m + (X_0 - m)e^{-\theta t}\)</td></tr>
+                <tr><td>Variance</td><td>\(S_0^2 e^{2\mu t}(e^{\sigma^2 t} - 1) \to \infty\)</td><td>\(\tfrac{\sigma^2}{2\theta}(1 - e^{-2\theta t}) \to \tfrac{\sigma^2}{2\theta}\)</td></tr>
+                <tr><td>Support</td><td>\((0, \infty)\)</td><td>\(\mathbb{R}\) (can be negative)</td></tr>
+                <tr><td>Long run</td><td>no stationary law</td><td>stationary \(N(m, \sigma^2/2\theta)\)</td></tr>
+                <tr><td>Typical use</td><td>prices, growth</td><td>baselines, rates, spreads</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="simulator">
+        <h2>Simulator</h2>
+        <p>
+            One matrix of standard normals \(Z\) (seeded, so the experiment is reproducible) feeds both processes:
+            <strong>common random numbers</strong>. For GBM the increment is \(\Delta W = \sqrt{\Delta}\,Z\); the exact OU scheme uses the same
+            \(Z\) scaled by the exact conditional standard deviation. The two paths therefore share the same shocks, but they are not driven by the same Brownian path.
+        </p>
+        <p><strong>Grid and noise</strong></p>
+        <div class="controls">
+            <label for="seed-input">seed:</label>
+            <input type="number" id="seed-input" value="42" min="0" step="1">
+            <label for="t-input">T:</label>
+            <input type="number" id="t-input" value="5" min="0.1" max="100" step="0.5">
+            <label for="steps-input">steps:</label>
+            <input type="number" id="steps-input" value="500" min="10" max="2000" step="10">
+            <label for="m-input">paths:</label>
+            <input type="number" id="m-input" value="1000" min="50" max="2000" step="50">
+            <label for="scheme-select">scheme:</label>
+            <select id="scheme-select">
+                <option value="exact">Exact</option>
+                <option value="euler">Euler-Maruyama</option>
+            </select>
+            <label for="log-check">log scale (GBM):</label>
+            <input type="checkbox" id="log-check">
+        </div>
+        <p><strong>GBM</strong></p>
+        <div class="controls">
+            <label for="s0-input">S₀:</label>
+            <input type="number" id="s0-input" value="100" min="0.01" step="1">
+            <label for="mu-input">μ:</label>
+            <input type="number" id="mu-input" value="0.05" min="-2" max="2" step="0.01">
+            <label for="sigma-g-input">σ:</label>
+            <input type="number" id="sigma-g-input" value="0.2" min="0.01" max="2" step="0.01">
+        </div>
+        <p><strong>Ornstein-Uhlenbeck</strong></p>
+        <div class="controls">
+            <label for="x0-input">X₀:</label>
+            <input type="number" id="x0-input" value="130" step="1">
+            <label for="m-ou-input">m:</label>
+            <input type="number" id="m-ou-input" value="100" step="1">
+            <label for="theta-input">θ:</label>
+            <input type="number" id="theta-input" value="1" min="0.01" max="20" step="0.1">
+            <label for="sigma-o-input">σ:</label>
+            <input type="number" id="sigma-o-input" value="15" min="0.1" max="100" step="1">
+            <button id="simulate-btn">Simulate</button>
+        </div>
+        <p id="error-output" class="error"></p>
+    </section>
+
+    <section id="results">
+        <h2>Simulation Results</h2>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>GBM paths</h3>
+                <canvas id="canvas-gbm"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>OU paths</h3>
+                <canvas id="canvas-ou"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Same shocks, different dynamics (first path of each)</h3>
+            <canvas id="canvas-overlay"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h3>Variance across paths</h3>
+            <canvas id="canvas-variance"></canvas>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3>Terminal law of GBM</h3>
+                <canvas id="canvas-hist-gbm"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Terminal law of OU</h3>
+                <canvas id="canvas-hist-ou"></canvas>
+            </div>
+        </div>
+
+        <div id="stats-output"></div>
+    </section>
+
+    <section id="calibration">
+        <h2>Calibration: Recovering the Parameters</h2>
+        <p>
+            Can the parameters be estimated from a single trajectory? Each simulated path is calibrated separately, and
+            the table compares the true values with the distribution of the estimates across paths.
+        </p>
+        <ul>
+            <li>
+                <strong>GBM:</strong> the log-returns \(r_k = \ln(S_{k+1}/S_k)\) are i.i.d.
+                \(N\big((\mu - \tfrac{\sigma^2}{2})\Delta,\ \sigma^2\Delta\big)\). Their sample mean and variance
+                (computed with Welford's recurrence, HW05) give \(\hat\sigma^2 = s^2/\Delta\) and
+                \(\hat\mu = \bar r/\Delta + \hat\sigma^2/2\).
+            </li>
+            <li>
+                <strong>OU:</strong> regress \(X_{k+1}\) on \(X_k\) (HW09). With slope \(\hat b\) and intercept \(\hat a\):
+                \(\hat\theta = -\ln\hat b/\Delta\), \(\hat m = \hat a/(1 - \hat b)\), and \(\hat\sigma\) from the residual variance
+                \(s_\varepsilon^2 = \sigma^2(1 - b^2)/(2\theta)\).
+            </li>
+        </ul>
+        <div id="calibration-output"></div>
+        <p>
+            <strong>What to notice:</strong> the standard deviation of \(\hat\mu\) is about \(\sigma/\sqrt{T}\) <em>whatever the number of steps</em>:
+            a finer grid does not help, only a longer observation window does. Instead \(\hat\sigma\) improves with the number of steps
+            (its error is about \(\sigma/\sqrt{2n}\)). For OU, \(\hat\theta\) is noisy and biased upward when \(T\) is only a few half-lives.
+        </p>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Mean versus typical path:</strong> \(E[S_T]\) grows at rate \(\mu\), but the median grows at rate
+                \(\mu - \sigma^2/2\). If \(\mu \lt \sigma^2/2\), then \(\ln S_t / t \to \mu - \sigma^2/2 \lt 0\) almost surely (law of large numbers for
+                \(W_t/t\)): <em>almost every path tends to 0 while the mean grows exponentially</em>. The mean is dominated by rare, huge paths:
+                an ensemble average is not what a single path experiences.
+            </li>
+            <li>
+                <strong>Variance: explosion versus saturation.</strong> For GBM the spread of the paths grows without bound; for OU
+                it stabilizes at \(\sigma^2/2\theta\) because the drift pulls back every path that wanders away. OU is the natural
+                model when there is a "normal level", with half-life \(\ln 2/\theta\).
+            </li>
+            <li>
+                <strong>Exact versus Euler:</strong> the exact schemes sample the true transition law, so there is no
+                discretization bias; Euler-Maruyama introduces an error that vanishes as \(\Delta \to 0\) (strong order \(1/2\)) and
+                can produce negative values for GBM. Switch the scheme in the simulator and watch the KS test.
+            </li>
+            <li>
+                <strong>Identifiability:</strong> the drift is hard to estimate (error \(\sigma/\sqrt{T}\)), the volatility is easy
+                (error shrinking with the number of observations). This asymmetry is general in continuous-time statistics.
+            </li>
+            <li>
+                <strong>Common random numbers:</strong> using the same shocks removes sampling noise from the
+                <em>comparison</em> between the two models: the differences in the plots come from the dynamics, not from different random draws.
+            </li>
+            <li>
+                <strong>Security applications:</strong> OU is a natural baseline for a quantity that fluctuates around a normal level
+                (traffic volume, failed-login rate): a deviation larger than \(k\sigma_\infty\) is an alert, and Exercise 2 shows how
+                to bound its false-positive rate without assuming a distribution. GBM models multiplicative growth, such as the value of a crypto
+                asset (HW02).
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            Starting from the Poisson process of HW10, the compensated and rescaled process converges to Brownian motion, which drives
+            both models. GBM, with multiplicative noise, has a log-normal law, a variance that explodes and a mean that
+            hides the behavior of the typical path. The Ornstein-Uhlenbeck process, with additive noise and mean reversion, has a normal law
+            and a stationary distribution. The simulations confirm the exact moments and laws within sampling error, and the calibration
+            shows that the parameters of OU can be recovered with the linear regression of HW09, while the drift of GBM
+            can only be estimated by observing for a longer time.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

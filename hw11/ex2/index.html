@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW11 Ex2 - Poisson Limit & Markov-Chebyshev</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+    <a href="../" id="back-link">← Back to HW11</a>
+
+    <h1>Poisson Limit of the Multinomial & Markov-Chebyshev Inequalities</h1>
+
+    <section id="limit-theory">
+        <h2>2.A The Poisson Limit of the Multinomial</h2>
+        <p>
+            Fix \(k \ge 1\) and rates \(\lambda_1, \dots, \lambda_k > 0\), with \(\Lambda = \sum_i \lambda_i\). For \(n > \Lambda\) let
+            \[(X_1, \dots, X_k, X_{k+1}) \sim \text{Mult}(n;\, p_1, \dots, p_k, p_{k+1}), \qquad
+            p_i = \frac{\lambda_i}{n}\ (i \le k), \quad p_{k+1} = 1 - \frac{\Lambda}{n}.\]
+            The expected number of events in each of the first \(k\) cells, \(np_i = \lambda_i\), is kept fixed while
+            \(n \to \infty\): many trials, each cell very unlikely (<em>rare events</em>). The last cell collects everything else.
+        </p>
+
+        <div class="theorem">
+            <p>
+                <strong>Theorem.</strong> For all non-negative integers \(x_1, \dots, x_k\),
+                \[P(X_1 = x_1, \dots, X_k = x_k) \;\xrightarrow[n \to \infty]{}\; \prod_{i=1}^k \frac{e^{-\lambda_i}\lambda_i^{x_i}}{x_i!}.\]
+                Hence \((X_1, \dots, X_k)\) converges in distribution to <strong>independent</strong>
+                \(\text{Poisson}(\lambda_1), \dots, \text{Poisson}(\lambda_k)\) variables. For \(k = 1\) this is
+                \(\text{Bin}(n, \lambda/n) \to \text{Poisson}(\lambda)\).
+            </p>
+        </div>
+
+        <div class="proof">
+            <p>
+                <strong>Proof 1 (pmf).</strong> Let \(s = x_1 + \dots + x_k\) (fixed) and take \(n \ge s\). The multinomial pmf is
+                \[\frac{n!}{x_1!\cdots x_k!\,(n-s)!}\prod_{i=1}^k\Big(\frac{\lambda_i}{n}\Big)^{x_i}\Big(1 - \frac{\Lambda}{n}\Big)^{n-s}
+                = \prod_{i=1}^k\frac{\lambda_i^{x_i}}{x_i!}\cdot
+                \underbrace{\frac{n!}{(n-s)!\,n^s}}_{(a)}\cdot
+                \underbrace{\Big(1 - \frac{\Lambda}{n}\Big)^{n}}_{(b)}\cdot
+                \underbrace{\Big(1 - \frac{\Lambda}{n}\Big)^{-s}}_{(c)}.\]
+                As \(n \to \infty\):
+                (a) \(= \prod_{j=0}^{s-1}(1 - j/n) \to 1\), a <em>finite</em> product of \(s\) factors each tending to 1;
+                (b) \(\to e^{-\Lambda}\) (the classical limit \((1 + a/n)^n \to e^{a}\));
+                (c) \(\to 1\), since \(s\) is fixed. Therefore the pmf tends to
+                \(\prod_i \lambda_i^{x_i}/x_i! \cdot e^{-\Lambda} = \prod_i e^{-\lambda_i}\lambda_i^{x_i}/x_i!\),
+                using \(e^{-\Lambda} = \prod_i e^{-\lambda_i}\). The limit factorizes: the counts become independent.
+                Since the pmfs converge pointwise on a countable set to a probability mass function, Scheffé's lemma
+                gives convergence in <em>total variation</em> as well. \(\blacksquare\)
+            </p>
+            <p>
+                <strong>Proof 2 (generating function).</strong> The probability generating function of the multinomial is
+                \(E\big[\prod_i z_i^{X_i}\big] = \big(p_{k+1} + \sum_i p_i z_i\big)^n = \Big(1 + \frac{1}{n}\sum_i \lambda_i(z_i - 1)\Big)^n\),
+                which tends to \(\exp\big(\sum_i \lambda_i(z_i - 1)\big) = \prod_i e^{\lambda_i(z_i - 1)}\):
+                the PGF of independent Poisson variables. By the continuity theorem for generating functions,
+                convergence in distribution follows. \(\blacksquare\)
+            </p>
+        </div>
+
+        <h3>Remarks</h3>
+        <ul>
+            <li>
+                <strong>Dependence disappears.</strong> For every finite \(n\) the counts are dependent: they cannot exceed \(n\) in total.
+                Indeed \(\text{Cov}(X_i, X_j) = -np_ip_j = -\lambda_i\lambda_j/n\) and
+                \(\rho(X_i, X_j) = -\sqrt{\dfrac{\lambda_i\lambda_j}{(n-\lambda_i)(n-\lambda_j)}} \to 0\).
+                The variance also converges: \(\text{Var}(X_i) = \lambda_i(1 - \lambda_i/n) \to \lambda_i = E[X_i]\), the Poisson equidispersion.
+            </li>
+            <li>
+                <strong>The converse (Poissonization).</strong> If \(N \sim \text{Poisson}(\Lambda)\) and, given \(N = s\), the counts are
+                \(\text{Mult}(s; \pi_1, \dots, \pi_k)\), then
+                \(P(X = x) = e^{-\Lambda}\frac{\Lambda^s}{s!}\cdot\frac{s!}{\prod x_i!}\prod \pi_i^{x_i} = \prod_i e^{-\Lambda\pi_i}\frac{(\Lambda\pi_i)^{x_i}}{x_i!}\):
+                independent Poisson variables <em>exactly</em>, for any \(\Lambda\). The multinomial is the Poisson vector conditioned on its total, which is why
+                the two families are so close.
+            </li>
+            <li>
+                <strong>Speed of convergence.</strong> Le Cam's inequality gives
+                \(d_{TV}\big(\text{Bin}(n, \lambda/n), \text{Poisson}(\lambda)\big) \le n(\lambda/n)^2 = \lambda^2/n\),
+                where \(d_{TV}(P,Q) = \tfrac{1}{2}\sum_j |P(j) - Q(j)|\). The error is of order \(1/n\). The inequality is a sufficient bound, not a sharp one:
+                the simulator below computes the <em>exact</em> distance.
+            </li>
+            <li>
+                <strong>Why it matters:</strong> counts of rare events among many independent opportunities (attacks per day over \(n\) hosts,
+                errors per message over \(n\) bits) are Poisson, as in the process of HW10.
+            </li>
+        </ul>
+    </section>
+
+    <section id="limit-sim">
+        <h2>Simulator: Multinomial vs Poisson</h2>
+        <p>
+            Cells \((X_1, X_2)\) with rates \(\lambda_1, \lambda_2\), plus a remainder cell. The histogram compares the empirical
+            frequencies of \(X_1\) with the exact Binomial pmf and with the Poisson limit. The other two charts use exact distances
+            (computed on the pmfs, not simulated) and simulated correlations as \(n\) grows.
+        </p>
+        <div class="controls">
+            <label for="l1-input">λ₁:</label>
+            <input type="number" id="l1-input" value="3" min="0.1" max="20" step="0.5">
+            <label for="l2-input">λ₂:</label>
+            <input type="number" id="l2-input" value="2" min="0.1" max="20" step="0.5">
+            <label for="n-input">n:</label>
+            <input type="number" id="n-input" value="20" min="6" max="100000">
+            <label for="m-input">samples:</label>
+            <input type="number" id="m-input" value="20000" min="1000" max="200000" step="1000">
+            <label for="seed-input">seed:</label>
+            <input type="number" id="seed-input" value="42" min="0" step="1">
+            <button id="limit-btn">Simulate</button>
+        </div>
+        <p id="limit-error" class="error"></p>
+
+        <div class="chart-container">
+            <canvas id="canvas-pmf"></canvas>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-container">
+                <canvas id="canvas-tv"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="canvas-corr"></canvas>
+            </div>
+        </div>
+        <div id="limit-output"></div>
+    </section>
+
+    <section id="ineq-theory">
+        <h2>2.B Markov's and Chebyshev's Inequalities</h2>
+
+        <div class="theorem">
+            <p>
+                <strong>Markov.</strong> If \(X \ge 0\) has finite mean, then for every \(a > 0\):
+                \[P(X \ge a) \le \frac{E[X]}{a}.\]
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                For every outcome, \(a\,\mathbf{1}_{\{X \ge a\}} \le X\): if \(X \ge a\) the left side is \(a \le X\);
+                otherwise it is \(0 \le X\) because \(X \ge 0\). Taking expectations (monotonicity of \(E\)):
+                \(a\,P(X \ge a) \le E[X]\). \(\blacksquare\)
+            </p>
+        </div>
+
+        <h3>Extension: the same argument for continuous and discrete laws</h3>
+        <p>
+            The indicator proof does not use the type of the distribution. Written out explicitly, it is the same estimate in two forms:
+        </p>
+        <ul>
+            <li>
+                <strong>Continuous</strong> (density \(f\), \(X \ge 0\)):
+                \(E[X] = \displaystyle\int_0^\infty x f(x)\,dx \ge \int_a^\infty x f(x)\,dx \ge a\int_a^\infty f(x)\,dx = a\,P(X \ge a)\):
+                drop the part on \([0, a)\) (non-negative), then bound \(x \ge a\) on \([a, \infty)\).
+            </li>
+            <li>
+                <strong>Discrete</strong> (pmf \(p\)): \(E[X] = \sum_x x\,p(x) \ge \sum_{x \ge a} x\,p(x) \ge a\sum_{x \ge a}p(x) = a\,P(X \ge a)\).
+            </li>
+        </ul>
+        <p>
+            More generally, for a non-decreasing \(\varphi \ge 0\) with \(\varphi(a) > 0\):
+            \(\varphi(a)\mathbf{1}_{\{X \ge a\}} \le \varphi(X)\), hence
+            \[P(X \ge a) \le \frac{E[\varphi(X)]}{\varphi(a)}.\]
+            With \(\varphi(x) = e^{tx}\) (\(t > 0\)) one gets <strong>Chernoff's bound</strong>
+            \(P(X \ge a) \le e^{-ta}E[e^{tX}]\), to be minimized over \(t\). For \(Z \sim N(0,1)\) it gives
+            \(P(Z \ge k) \le e^{-k^2/2}\): exponential decay, against the polynomial decay of Chebyshev below.
+        </p>
+
+        <div class="theorem">
+            <p>
+                <strong>Chebyshev.</strong> If \(X\) has mean \(\mu\) and variance \(\sigma^2 \in (0, \infty)\), then for every \(k > 0\):
+                \[P\big(|X - \mu| \ge k\sigma\big) \le \frac{1}{k^2}.\]
+            </p>
+        </div>
+        <div class="proof">
+            <p>
+                Apply Markov to the non-negative variable \(Y = (X - \mu)^2\) with \(a = k^2\sigma^2\): since
+                \(\{|X - \mu| \ge k\sigma\} = \{Y \ge k^2\sigma^2\}\),
+                \[P\big(|X - \mu| \ge k\sigma\big) \le \frac{E[(X - \mu)^2]}{k^2\sigma^2} = \frac{\sigma^2}{k^2\sigma^2} = \frac{1}{k^2}. \quad \blacksquare\]
+                Equivalently, \(P(|X - \mu| \ge t) \le \sigma^2/t^2\). The bound is only informative for \(k > 1\).
+            </p>
+        </div>
+
+        <h3>One-sided version (Cantelli)</h3>
+        <div class="proof">
+            <p>
+                For \(t > 0\): \(P(X - \mu \ge t) \le \dfrac{\sigma^2}{\sigma^2 + t^2}\), i.e. \(\dfrac{1}{1 + k^2}\) for \(t = k\sigma\).
+                Indeed, for any \(u \ge 0\), \(\{X - \mu \ge t\} \subseteq \{(X - \mu + u)^2 \ge (t + u)^2\}\) (both sides are non-negative),
+                so by Markov
+                \[P(X - \mu \ge t) \le \frac{E[(X - \mu + u)^2]}{(t + u)^2} = \frac{\sigma^2 + u^2}{(t + u)^2}.\]
+                The minimum over \(u\) is at \(u = \sigma^2/t\), where it equals \(\sigma^2/(\sigma^2 + t^2)\). \(\blacksquare\)
+            </p>
+        </div>
+
+        <h3>The bounds cannot be improved in general</h3>
+        <ul>
+            <li>
+                <strong>Markov:</strong> \(X \in \{0, a\}\) with \(P(X = a) = p\) has \(E[X] = ap\) and
+                \(P(X \ge a) = p = E[X]/a\): equality.
+            </li>
+            <li>
+                <strong>Chebyshev</strong> (\(k \ge 1\)): \(X \in \{\mu - k\sigma,\ \mu,\ \mu + k\sigma\}\) with probabilities
+                \(\frac{1}{2k^2},\ 1 - \frac{1}{k^2},\ \frac{1}{2k^2}\) has mean \(\mu\), variance
+                \(2\cdot\frac{1}{2k^2}\cdot k^2\sigma^2 = \sigma^2\), and \(P(|X - \mu| \ge k\sigma) = 1/k^2\): equality.
+            </li>
+        </ul>
+        <p>
+            Equality needs atoms, so for a <em>continuous</em> distribution both inequalities are strict (a density cannot sit on two or three points).
+            Yet the constants stay unimprovable: smoothing the extremal laws into narrow bumps gets arbitrarily close to equality. For
+            "nice" laws such as the normal the bounds are very loose, as the simulator shows. This is the price of using only \(E[X]\) or \(\sigma^2\).
+        </p>
+    </section>
+
+    <section id="ineq-sim">
+        <h2>Simulator: How Loose Are the Bounds?</h2>
+        <p>
+            For the chosen distribution, the charts compare the <strong>exact</strong> tail, the <strong>empirical</strong> tail and the bound
+            (log scale). For the normal, Markov is applied to \(|X|\). The last section instantiates the extremal laws with the same
+            \(\mu\), \(\sigma\) and \(E[X]\).
+        </p>
+        <div class="controls">
+            <label for="dist-select">Distribution:</label>
+            <select id="dist-select"></select>
+            <label for="m2-input">samples:</label>
+            <input type="number" id="m2-input" value="50000" min="1000" max="200000" step="1000">
+            <label for="seed2-input">seed:</label>
+            <input type="number" id="seed2-input" value="42" min="0" step="1">
+            <label for="k0-input">k (extremal laws):</label>
+            <input type="number" id="k0-input" value="2" min="1" max="20" step="0.5">
+            <button id="ineq-btn">Simulate</button>
+        </div>
+        <p id="ineq-error" class="error"></p>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <canvas id="canvas-markov"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="canvas-chebyshev"></canvas>
+            </div>
+        </div>
+        <div id="ineq-output"></div>
+
+        <h3>Extremal laws</h3>
+        <div id="tight-output"></div>
+    </section>
+
+    <section id="discussion">
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                <strong>Universal but loose:</strong> Chebyshev holds for <em>every</em> law with finite variance, hence it cannot exploit the shape of
+                any particular one. For the normal at \(k = 3\) it gives 11.1% while the true value is 0.27%; for the exponential, 11.1% against
+                1.8%. The Pareto with \(\alpha = 3\) has a heavy tail but finite variance, so Chebyshev still applies; if \(\alpha \le 2\) the variance is infinite
+                and only Markov (for \(\alpha > 1\)) survives.
+            </li>
+            <li>
+                <strong>Link with HW08:</strong> Chebyshev gives the weak law of large numbers:
+                \(P(|S_n/n - \mu| \ge \varepsilon) \le \sigma^2/(n\varepsilon^2) \to 0\), the Chebyshev bound plotted in the convergence-in-probability
+                simulation. And Markov applied to \((X_n - X)^2\) proves that \(L^2\) convergence implies convergence in probability.
+            </li>
+            <li>
+                <strong>Security applications:</strong> a threshold at \(k\sigma\) on a metric with known mean and variance (login failures,
+                traffic of the Ornstein-Uhlenbeck baseline of Ex1) has a false-positive rate of at most \(1/k^2\) <em>whatever the distribution</em>
+                (\(1/(1+k^2)\) for one-sided alerts, by Cantelli). It is a guarantee, not an estimate. Markov bounds a counter:
+                \(P(N \ge a) \le \lambda/a\) for the Poisson count of the previous section.
+            </li>
+            <li>
+                <strong>When the Poisson approximation fails:</strong> the approximation needs \(p_i\) small. Set \(n\) close to \(\lambda_1 + \lambda_2\) in
+                the simulator: the probabilities are no longer small, the multinomial is far from independent Poissons, and the
+                total variation distance is large.
+            </li>
+            <li>
+                <strong>Independence versus uncorrelation:</strong> the correlation of the multinomial tends to 0 and, here, the limit counts are
+                independent. In general vanishing correlation does not imply independence (HW09); the proof via pmf shows the stronger fact.
+            </li>
+        </ul>
+    </section>
+
+    <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            With \(np_i = \lambda_i\) fixed, the multinomial converges to independent Poisson laws: the factorial ratio tends to 1 and
+            \((1 - \Lambda/n)^n\) to \(e^{-\Lambda}\). The negative dependence of the multinomial, of order \(1/n\), disappears in the limit, and so does
+            the distance (Le Cam: \(\lambda^2/n\)). Markov follows from the pointwise inequality \(a\mathbf{1}_{\{X \ge a\}} \le X\), valid for
+            discrete and continuous laws alike, and Chebyshev is Markov applied to \((X - \mu)^2\). Both are attained by extremal discrete laws and
+            are very conservative on regular distributions: they trade sharpness for universality.
+        </p>
+    </section>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
